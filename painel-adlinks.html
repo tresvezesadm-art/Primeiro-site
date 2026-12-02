@@ -292,6 +292,22 @@
     .content{padding:20px 16px 50px;}
     .topbar{padding:12px 16px;}
   }
+  /* Celular: tabelas rolam de lado e os tópicos viram cartões */
+  @media(max-width:640px){
+    .acc-body, .card{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+    .accordion .acc-body{padding:0 12px 14px;}
+    table.tt-topicos thead{display:none;}
+    table.tt-topicos tr{display:grid; grid-template-columns:repeat(3,1fr); gap:8px 10px; align-items:center; padding:12px 0; border-bottom:1px solid var(--border);}
+    table.tt-topicos td{border:0; padding:0; width:auto !important; font-size:13px;}
+    table.tt-topicos td:nth-child(1){grid-column:1 / -1; font-weight:600; font-size:14px;}
+    table.tt-topicos td:nth-child(2)::before{content:"Relevância"; display:block; font-size:10.5px; color:var(--muted); margin-bottom:3px;}
+    table.tt-topicos td:nth-child(3)::before{content:"Acertos"; display:block; font-size:10.5px; color:var(--muted); margin-bottom:3px;}
+    table.tt-topicos td:nth-child(4)::before{content:"Feitas"; display:block; font-size:10.5px; color:var(--muted); margin-bottom:3px;}
+    table.tt-topicos td:nth-child(5)::before{content:"%"; display:block; font-size:10.5px; color:var(--muted); margin-bottom:3px;}
+    table.tt-topicos td:nth-child(6){grid-column:2 / -1;}
+    table.tt-topicos td:nth-child(6) .link-btn{display:block; text-align:center; padding:9px 10px;}
+    table.tt-topicos .num-input{width:100%; max-width:90px;}
+  }
   @media(prefers-reduced-motion: reduce){
     *{animation:none !important; transition:none !important;}
   }
@@ -1525,7 +1541,7 @@ function renderDisciplinas(filter, forceOpenAll){
         <span class="chev">›</span>
       </button>
       <div class="acc-body">
-        <table><thead><tr><th>Tópico</th><th>Relevância</th><th>Acertos</th><th>Feitas</th><th>%</th><th>Link</th></tr></thead><tbody>${rows}</tbody></table>
+        <table class="tt-topicos"><thead><tr><th>Tópico</th><th>Relevância</th><th>Acertos</th><th>Feitas</th><th>%</th><th>Link</th></tr></thead><tbody>${rows}</tbody></table>
       </div>
     </div>`;
   }).join('');
