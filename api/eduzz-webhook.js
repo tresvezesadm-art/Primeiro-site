@@ -19,6 +19,9 @@ const PRODUTO_PARA_CURSO = {
   '3155099': 'pos-edital-ma-seplan-egp',
   '3155098': 'pos-edital-ma-seplan-apfp-fc',
   '3155097': 'pos-edital-ma-seplan-apfp-po',
+  '3165102': 'pos-edital-cofen-tecnico',
+  '3165103': 'pos-edital-cofen-agp',
+  '3165104': 'pos-edital-cofen-pessoal',
 };
 
 function lerCorpoCru(req) {
