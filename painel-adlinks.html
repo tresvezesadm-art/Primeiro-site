@@ -4,6 +4,18 @@
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>
+/* tema: aplica antes de desenhar a página para não piscar o claro */
+(function(){
+  var t = null;
+  try{ t = localStorage.getItem('adlinks_tema'); }catch(e){}
+  if(t!=='escuro' && t!=='claro'){
+    t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'escuro' : 'claro';
+  }
+  document.documentElement.dataset.tema = t;
+})();
+</script>
 <title>Painel de Estudos — ADLinks | 3xAdm</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -361,6 +373,106 @@
   .tempo-legenda-nome{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:180px;}
   .tempo-legenda-linha{flex:1; border-bottom:1px dashed var(--border); margin:0 4px;}
   .tempo-legenda-valor{font-weight:800; color:var(--navy-deeper); flex-shrink:0;}
+
+  /* ===== modo noturno ===== */
+  :root{color-scheme:light;}
+  .topbar-dir{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .tema-toggle{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:36px; height:36px; flex-shrink:0; padding:0;
+    background:var(--paper); color:var(--navy); border:1px solid var(--border); border-radius:999px;
+    box-shadow:var(--shadow);
+  }
+  .tema-toggle:hover{border-color:var(--gold);}
+  .tema-toggle svg{width:18px; height:18px; display:block;}
+  .tema-toggle .ic-sol{display:none;}
+  :root[data-tema="escuro"] .tema-toggle .ic-sol{display:block;}
+  :root[data-tema="escuro"] .tema-toggle .ic-lua{display:none;}
+
+  :root[data-tema="escuro"]{
+    color-scheme:dark;
+    --navy:#2F63B0;
+    --navy-dark:#22345A;
+    --navy-deeper:#EEF2FA;
+    --gold-soft:#3A3115;
+    --cream:#0F1624;
+    --paper:#172033;
+    --ink:#E6EAF2;
+    --muted:#A3AEC6;
+    --border:#2C3853;
+    --green-bg:#163323;
+    --red:#FF8F8A;
+    --red-bg:#3D2026;
+    --blue-tag:#A9C8FF;
+    --blue-tag-bg:#1D2E4F;
+    --shadow:0 4px 18px rgba(0,0,0,.35);
+    --campo:#111a2b;
+    --link-claro:#93B8F2;
+  }
+  :root[data-tema="escuro"] a{color:var(--link-claro);}
+  :root[data-tema="escuro"] .sidebar{background:linear-gradient(180deg,#0A1222,#101C36 60%); border-right:1px solid #1E2A42;}
+  :root[data-tema="escuro"] .nav-item.active{color:#081226;}
+  :root[data-tema="escuro"] .topbar{background:rgba(15,22,36,.92);}
+  :root[data-tema="escuro"] .hero{background:linear-gradient(135deg,#0B1730,#1E4D8C 65%,#1E4D8C 100%); border:1px solid #23395F;}
+  :root[data-tema="escuro"] .trail .wk .node{background:var(--paper); border-color:#3A4866;}
+  :root[data-tema="escuro"] .trail .wk .line{background:#3A4866;}
+  :root[data-tema="escuro"] .trail .wk.done .node{background:var(--navy); border-color:var(--navy); color:#fff;}
+  :root[data-tema="escuro"] .trail .wk.done .line{background:var(--navy);}
+  :root[data-tema="escuro"] .trail .wk.current .node{background:var(--gold); border-color:var(--gold); color:#081226;}
+  :root[data-tema="escuro"] .progress-track{background:#2A3550;}
+  :root[data-tema="escuro"] .progress-fill{background:linear-gradient(90deg,var(--gold),#4F86D9);}
+  :root[data-tema="escuro"] .link-btn{color:#FFE27A; border-color:#6B5A1E;}
+  :root[data-tema="escuro"] .link-btn:hover{background:var(--gold); color:#081226; border-color:var(--gold);}
+  :root[data-tema="escuro"] .num-input,
+  :root[data-tema="escuro"] .txt-input,
+  :root[data-tema="escuro"] .date-input,
+  :root[data-tema="escuro"] .search-input,
+  :root[data-tema="escuro"] .meta-select,
+  :root[data-tema="escuro"] .tempo-intervalo input[type=date]{background:var(--campo); color:var(--ink); border-color:#34415F;}
+  :root[data-tema="escuro"] .meta-select{color:var(--navy-deeper);}
+  :root[data-tema="escuro"] ::placeholder{color:#8792AB; opacity:1;}
+  :root[data-tema="escuro"] option,
+  :root[data-tema="escuro"] optgroup{background:#172033; color:#E6EAF2;}
+  :root[data-tema="escuro"] .badge.good{background:var(--green-bg); color:#6FD98C;}
+  :root[data-tema="escuro"] .badge.rel-media{background:var(--gold-soft); color:#F5D36B;}
+  :root[data-tema="escuro"] .badge.rel-baixa{background:#26324A; color:#B9C3D8;}
+  :root[data-tema="escuro"] .accordion,
+  :root[data-tema="escuro"] .accordion .acc-head{background:var(--paper);}
+  :root[data-tema="escuro"] .accordion .acc-head:hover{background:#1F2A42;}
+  :root[data-tema="escuro"] .day-card{background:var(--paper);}
+  :root[data-tema="escuro"] .day-card.done{background:#132A1E; border-color:#2B5C3C;}
+  :root[data-tema="escuro"] .item-row:hover{background:#1F2A42;}
+  :root[data-tema="escuro"] .item-name.is-sim{color:var(--link-claro);}
+  :root[data-tema="escuro"] .item-name.is-rev{color:#C7AEF2;}
+  :root[data-tema="escuro"] .btn:hover{background:#3A72C4;}
+  :root[data-tema="escuro"] .btn.ghost{background:var(--paper); color:var(--link-claro); border-color:#34415F;}
+  :root[data-tema="escuro"] .btn.ghost:hover{background:#1F2A42;}
+  :root[data-tema="escuro"] .btn.gold{color:#081226;}
+  :root[data-tema="escuro"] .btn.gold:hover{background:var(--gold-light);}
+  :root[data-tema="escuro"] .btn.danger{background:var(--paper); color:var(--red); border-color:#6B3A3F;}
+  :root[data-tema="escuro"] .scale button{background:var(--campo); border-color:#34415F; color:var(--muted);}
+  :root[data-tema="escuro"] .scale button.active{background:var(--navy); border-color:var(--navy); color:#fff;}
+  :root[data-tema="escuro"] .tempo-tabs{background:#1A2438; border:1px solid var(--border);}
+  :root[data-tema="escuro"] .tempo-tabs button.active{background:var(--navy); color:#fff;}
+  :root[data-tema="escuro"] .tempo-intervalo-aviso{color:var(--red);}
+  :root[data-tema="escuro"] .tempo-legenda-dot{border-color:rgba(255,255,255,.18);}
+  :root[data-tema="escuro"] .timer-fab{background:#1E2C4A; border:1px solid #33456B; box-shadow:0 8px 22px rgba(0,0,0,.5);}
+  :root[data-tema="escuro"] .timer-fab:hover{background:#26375C;}
+  :root[data-tema="escuro"] .timer-fab .fab-time{color:#081226;}
+  :root[data-tema="escuro"] .timer-card{background:#1A2640; border:1px solid #2F3F62; box-shadow:0 14px 40px rgba(0,0,0,.55);}
+  :root[data-tema="escuro"] .timer-tabs button{color:rgba(255,255,255,.7);}
+  :root[data-tema="escuro"] .timer-tabs button.active{color:#081226;}
+  :root[data-tema="escuro"] .timer-actions .btn-start{background:#1B7A34;}
+  :root[data-tema="escuro"] .cbox .l{color:rgba(255,255,255,.85);}
+  :root[data-tema="escuro"] .hero p{color:rgba(255,255,255,.85);}
+  :root[data-tema="escuro"] .timer-actions .btn-start.running{background:var(--gold); color:#081226;}
+  :root[data-tema="escuro"] .timer-close{color:rgba(255,255,255,.7);}
+  :root[data-tema="escuro"] .tema-toggle{color:#FFD740;}
+  :root[data-tema="escuro"] ::-webkit-scrollbar-thumb{background:#3A4560;}
+  :root[data-tema="escuro"] #noAccessScreen > div,
+  :root[data-tema="escuro"] #cursoPickerScreen > div{background:var(--paper) !important;}
+  :root[data-tema="escuro"] #noAccessContato{color:var(--link-claro) !important;}
+  :root[data-tema="escuro"] #loadingScreen > div:first-child{border-top-color:var(--gold) !important;}
 </style>
 </head>
 <body>
@@ -434,7 +546,13 @@
         <button class="menu-toggle" id="menuToggle">☰</button>
         <h1 id="pageTitle">Painel</h1>
       </div>
-      <div class="stat-chips" id="headerChips"></div>
+      <div class="topbar-dir">
+        <div class="stat-chips" id="headerChips"></div>
+        <button type="button" class="tema-toggle" id="temaToggle" aria-label="Ativar modo noturno" aria-pressed="false" title="Modo noturno">
+          <svg class="ic-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="ic-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+      </div>
     </div>
 
     <div class="content">
@@ -921,7 +1039,14 @@ const CORES_DISCIPLINA_FIXAS = {
   'português': '#F5C400',
   'direito administrativo': '#1A4FB5',
 };
+// no modo noturno, cores escuras demais para o fundo escuro ficam mais claras
+const CORES_NOTURNO = {'#0D1B3E':'#7FA6E8', '#1A4FB5':'#5B8DEF', '#6A4A9C':'#A585DB'};
+function temaEscuro(){ return document.documentElement.dataset.tema==='escuro'; }
 function corPorChave(chave){
+  const cor = corPorChaveBase(chave);
+  return temaEscuro() ? (CORES_NOTURNO[cor] || cor) : cor;
+}
+function corPorChaveBase(chave){
   // cor fixa por disciplina/simulado (nome conhecido tem cor escolhida a
   // dedo; os demais usam uma cor fixa baseada na posição na lista do
   // curso) — assim a cor nunca muda de lugar, seja qual for o ranking do gráfico.
@@ -986,7 +1111,7 @@ function renderTempoEstudo(periodo){
 
   graficoTempoEstudo = new Chart(canvas.getContext('2d'), {
     type: 'pie',
-    data: { labels, datasets: [{ data: valores, backgroundColor: cores, borderWidth: 2, borderColor: '#fff' }] },
+    data: { labels, datasets: [{ data: valores, backgroundColor: cores, borderWidth: 2, borderColor: (getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#fff') }] },
     options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } } }
   });
 
@@ -1913,6 +2038,44 @@ async function carregarCurso(curso){
   renderDashboard();
   await carregarSessoesEstudo();
 }
+
+/* ===== modo noturno: botão, preferência salva e sistema ===== */
+const TEMA_KEY = 'adlinks_tema';
+function lerTemaSalvo(){
+  try{ const t = localStorage.getItem(TEMA_KEY); return (t==='escuro' || t==='claro') ? t : null; }catch(e){ return null; }
+}
+function atualizarBotaoTema(){
+  const btn = document.getElementById('temaToggle');
+  if(!btn) return;
+  const escuro = temaEscuro();
+  btn.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+  btn.setAttribute('aria-label', escuro ? 'Ativar modo claro' : 'Ativar modo noturno');
+  btn.title = escuro ? 'Modo claro' : 'Modo noturno';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', escuro ? '#0F1624' : '#F8F9FC');
+}
+function aplicarTema(tema){
+  document.documentElement.dataset.tema = tema;
+  atualizarBotaoTema();
+  try{
+    if(graficoTempoEstudo) renderTempoEstudo(tempoEstudoPeriodoAtual);
+    const simLista = document.getElementById('simuladorLista');
+    if(simLista && simLista.innerHTML.trim() && typeof renderSimuladorHoras==='function') renderSimuladorHoras();
+  }catch(e){ console.warn('tema: não foi possível redesenhar o gráfico', e); }
+}
+document.getElementById('temaToggle').addEventListener('click', ()=>{
+  const novo = temaEscuro() ? 'claro' : 'escuro';
+  try{ localStorage.setItem(TEMA_KEY, novo); }catch(e){}
+  aplicarTema(novo);
+});
+try{
+  const mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+  const seguirSistema = e=>{ if(!lerTemaSalvo()) aplicarTema(e.matches ? 'escuro' : 'claro'); };
+  if(mq && mq.addEventListener) mq.addEventListener('change', seguirSistema);
+  else if(mq && mq.addListener) mq.addListener(seguirSistema);
+}catch(e){}
+atualizarBotaoTema();
+
 iniciar();
 </script>
 </body>
