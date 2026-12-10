@@ -22,6 +22,7 @@ const PRODUTO_PARA_CURSO = {
   '3165102': 'pos-edital-cofen-tecnico',
   '3165103': 'pos-edital-cofen-agp',
   '3165104': 'pos-edital-cofen-pessoal',
+  '3165107': 'pos-edital-rfb-analista',
 };
 
 function lerCorpoCru(req) {
