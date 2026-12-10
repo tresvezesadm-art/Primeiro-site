@@ -473,6 +473,30 @@
   :root[data-tema="escuro"] #cursoPickerScreen > div{background:var(--paper) !important;}
   :root[data-tema="escuro"] #noAccessContato{color:var(--link-claro) !important;}
   :root[data-tema="escuro"] #loadingScreen > div:first-child{border-top-color:var(--gold) !important;}
+
+  /* ===== Anotações ===== */
+  .notas-top{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;}
+  .notas-top .search-input{min-width:180px;}
+  .notas-sel{padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:13.5px; background:#fff; color:var(--ink);}
+  .nota-card{display:flex; flex-direction:column; gap:12px;}
+  .nota-head{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+  .nota-titulo{flex:1; min-width:200px; padding:10px 14px; border:1px solid var(--border); border-radius:10px; font-size:16px; font-weight:700; color:var(--ink); background:#fff;}
+  .nota-texto{width:100%; min-height:340px; padding:14px; border:1px solid var(--border); border-radius:10px; font-size:14.5px; line-height:1.6; color:var(--ink); background:#fff; resize:vertical; font-family:inherit; box-sizing:border-box;}
+  .nota-titulo:focus,.nota-texto:focus,.notas-sel:focus{outline:2px solid var(--gold); border-color:var(--gold);}
+  .nota-nav{display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;}
+  .nota-nav .pag{font-size:13px; color:var(--muted); font-weight:700;}
+  .nota-status{font-size:12px; color:var(--muted);}
+  .nota-vazia{text-align:center; padding:36px 16px; color:var(--muted);}
+  .nota-vazia strong{display:block; color:var(--ink); font-size:16px; margin-bottom:6px;}
+  .btn:disabled{opacity:.45; cursor:default;}
+  @media(max-width:640px){
+    .nota-texto{min-height:260px; font-size:15px;}
+    .nota-nav .btn{flex:1;}
+    .nota-nav .pag{width:100%; text-align:center; order:-1;}
+  }
+  :root[data-tema="escuro"] .notas-sel,
+  :root[data-tema="escuro"] .nota-titulo,
+  :root[data-tema="escuro"] .nota-texto{background:var(--campo); color:var(--ink); border-color:#34415F;}
 </style>
 </head>
 <body>
@@ -527,6 +551,7 @@
       <button class="nav-item" data-view="disciplinas"><span class="ic">▥</span> Disciplinas</button>
       <button class="nav-item" data-view="simulados"><span class="ic">✎</span> Simulados</button>
       <button class="nav-item" data-view="revisoes"><span class="ic">↺</span> Revisões</button>
+      <button class="nav-item" data-view="anotacoes"><span class="ic">✍</span> Anotações</button>
       <button class="nav-item" data-view="config"><span class="ic">⚙</span> Configurações</button>
     </nav>
     <div id="cursoAtualBox" class="hidden" style="padding:0 22px 10px;">
@@ -699,6 +724,16 @@
           <input class="search-input" id="revSearch" placeholder="Buscar tópico para revisão...">
         </div>
         <div id="revList"></div>
+      </section>
+
+      <!-- ANOTAÇÕES -->
+      <section class="view" id="view-anotacoes">
+        <div class="notas-top">
+          <select class="notas-sel" id="notaFiltro" aria-label="Filtrar por disciplina"></select>
+          <input class="search-input" id="notaBusca" placeholder="Buscar nas anotações...">
+          <button class="btn gold" id="notaNova">+ Nova página</button>
+        </div>
+        <div class="card" id="notaArea"></div>
       </section>
 
       <!-- CONFIG -->
@@ -1841,7 +1876,7 @@ document.getElementById('btnReset').addEventListener('click', async ()=>{
 });
 
 /* ===== nav / search wiring ===== */
-const titles = {dashboard:'Painel', cronograma:'Cronograma', disciplinas:'Disciplinas', simulados:'Simulados', revisoes:'Revisões', config:'Configurações'};
+const titles = {dashboard:'Painel', cronograma:'Cronograma', disciplinas:'Disciplinas', simulados:'Simulados', revisoes:'Revisões', anotacoes:'Anotações', config:'Configurações'};
 function showView(name){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.getElementById('view-'+name).classList.add('active');
@@ -1852,10 +1887,127 @@ function showView(name){
   if(name==='disciplinas') renderDisciplinas(document.getElementById('discSearch').value);
   if(name==='simulados') renderSimulados(document.getElementById('simSearch').value);
   if(name==='revisoes') renderRevisoes(document.getElementById('revSearch').value);
+  if(name==='anotacoes') abrirAnotacoes();
   if(name==='config') renderConfig();
   document.getElementById('sidebar').classList.remove('open');
   window.scrollTo(0,0);
 }
+
+/* ===== Anotações (caderno do aluno) ===== */
+let NOTAS = null, NOTA_IDX = 0, NOTA_TIMER = null, NOTA_SUJA = false;
+function notasFiltradas(){
+  const f = document.getElementById('notaFiltro').value;
+  const q = (document.getElementById('notaBusca').value||'').trim().toLowerCase();
+  return (NOTAS||[]).filter(n=>{
+    if(f==='__geral' && n.disciplina) return false;
+    if(f && f!=='__geral' && n.disciplina!==f) return false;
+    if(q && !((n.titulo||'')+' '+(n.texto||'')).toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+function opcoesDisciplinas(sel){
+  const nomes = (DATA.disciplinas||[]).map(d=>d.header);
+  return '<option value="">Geral (sem disciplina)</option>' + nomes.map(n=>`<option value="${escapeHtml(n)}"${n===sel?' selected':''}>${escapeHtml(n)}</option>`).join('');
+}
+async function abrirAnotacoes(){
+  const fs = document.getElementById('notaFiltro');
+  const atual = fs.value;
+  fs.innerHTML = '<option value="">Todas as páginas</option><option value="__geral">Só Geral</option>' + (DATA.disciplinas||[]).map(d=>`<option value="${escapeHtml(d.header)}">${escapeHtml(d.header)}</option>`).join('');
+  fs.value = atual;
+  if(NOTAS===null){
+    document.getElementById('notaArea').innerHTML = '<div class="nota-vazia">Carregando suas anotações...</div>';
+    const { data, error } = await sb.from('anotacoes').select('id,disciplina,titulo,texto,criado_em,atualizado_em')
+      .eq('aluno_id', CURRENT_USER.id).eq('curso_id', CURRENT_CURSO.id).order('criado_em');
+    if(error){ console.error('erro anotacoes', error); document.getElementById('notaArea').innerHTML = '<div class="nota-vazia"><strong>Não deu para carregar as anotações</strong>Atualize a página e tente de novo.</div>'; return; }
+    NOTAS = data||[];
+  }
+  renderNota();
+}
+function renderNota(){
+  const area = document.getElementById('notaArea');
+  const lista = notasFiltradas();
+  if(!lista.length){
+    const filtrando = document.getElementById('notaFiltro').value || document.getElementById('notaBusca').value;
+    area.innerHTML = filtrando
+      ? '<div class="nota-vazia"><strong>Nenhuma página encontrada</strong>Tente outro filtro ou outra busca.</div>'
+      : '<div class="nota-vazia"><strong>Seu caderno ainda está em branco</strong>Clique em "+ Nova página" para anotar o que errou, o que precisa revisar ou um resumo. Você organiza do seu jeito.</div>';
+    return;
+  }
+  if(NOTA_IDX>=lista.length) NOTA_IDX = lista.length-1;
+  if(NOTA_IDX<0) NOTA_IDX = 0;
+  const n = lista[NOTA_IDX];
+  area.innerHTML = `
+    <div class="nota-card">
+      <div class="nota-head">
+        <input class="nota-titulo" id="notaTitulo" placeholder="Título da página" value="${escapeHtml(n.titulo||'')}">
+        <select class="notas-sel" id="notaDisc" aria-label="Disciplina">${opcoesDisciplinas(n.disciplina)}</select>
+      </div>
+      <textarea class="nota-texto" id="notaTexto" placeholder="Escreva aqui os pontos que errou, o que precisa revisar, seus resumos...">${escapeHtml(n.texto||'')}</textarea>
+      <div class="nota-nav">
+        <button class="btn ghost" id="notaAnt" ${NOTA_IDX===0?'disabled':''}>‹ Anterior</button>
+        <span class="pag">Página ${NOTA_IDX+1} de ${lista.length}</span>
+        <button class="btn ghost" id="notaProx" ${NOTA_IDX===lista.length-1?'disabled':''}>Próxima ›</button>
+      </div>
+      <div class="nota-nav">
+        <span class="nota-status" id="notaStatus">Salvo automaticamente</span>
+        <button class="btn danger" id="notaExcluir">Excluir página</button>
+      </div>
+    </div>`;
+  const marcar = ()=>{ n.titulo=document.getElementById('notaTitulo').value; n.texto=document.getElementById('notaTexto').value; n.disciplina=document.getElementById('notaDisc').value||null; agendarSalvar(n); };
+  document.getElementById('notaTitulo').addEventListener('input', marcar);
+  document.getElementById('notaTexto').addEventListener('input', marcar);
+  document.getElementById('notaDisc').addEventListener('change', marcar);
+  document.getElementById('notaAnt').addEventListener('click', async ()=>{ await salvarAgora(); NOTA_IDX--; renderNota(); });
+  document.getElementById('notaProx').addEventListener('click', async ()=>{ await salvarAgora(); NOTA_IDX++; renderNota(); });
+  document.getElementById('notaExcluir').addEventListener('click', ()=>confirmarExcluir(n));
+}
+let NOTA_PEND = null;
+function agendarSalvar(n){
+  NOTA_PEND = n; NOTA_SUJA = true;
+  const st = document.getElementById('notaStatus'); if(st) st.textContent = 'Salvando...';
+  clearTimeout(NOTA_TIMER); NOTA_TIMER = setTimeout(salvarAgora, 900);
+}
+async function salvarAgora(){
+  clearTimeout(NOTA_TIMER);
+  if(!NOTA_SUJA || !NOTA_PEND) return;
+  const n = NOTA_PEND; NOTA_SUJA = false;
+  const { error } = await sb.from('anotacoes').update({ titulo:n.titulo||'', texto:n.texto||'', disciplina:n.disciplina||null, atualizado_em:new Date().toISOString() }).eq('id', n.id);
+  const st = document.getElementById('notaStatus');
+  if(error){ console.error('erro ao salvar anotacao', error); NOTA_SUJA = true; if(st) st.textContent = 'Não salvou. Vou tentar de novo...'; NOTA_TIMER = setTimeout(salvarAgora, 4000); return; }
+  if(st) st.textContent = 'Salvo';
+}
+async function novaNota(){
+  await salvarAgora();
+  const f = document.getElementById('notaFiltro').value;
+  const disc = (f && f!=='__geral') ? f : null;
+  const btn = document.getElementById('notaNova'); btn.disabled = true;
+  const { data, error } = await sb.from('anotacoes').insert({ aluno_id:CURRENT_USER.id, curso_id:CURRENT_CURSO.id, disciplina:disc, titulo:'', texto:'' }).select('id,disciplina,titulo,texto,criado_em,atualizado_em').single();
+  btn.disabled = false;
+  if(error){ console.error('erro ao criar anotacao', error); alertaNota('Não deu para criar a página agora. Tente de novo.'); return; }
+  NOTAS.push(data);
+  document.getElementById('notaBusca').value = '';
+  NOTA_IDX = notasFiltradas().length-1;
+  renderNota();
+  const t = document.getElementById('notaTitulo'); if(t) t.focus();
+}
+function alertaNota(msg){ const st=document.getElementById('notaStatus'); if(st) st.textContent = msg; else document.getElementById('notaArea').insertAdjacentHTML('afterbegin', `<div class="nota-status" style="margin-bottom:8px">${escapeHtml(msg)}</div>`); }
+function confirmarExcluir(n){
+  const nav = document.getElementById('notaExcluir').parentElement;
+  nav.innerHTML = `<span class="nota-status">Excluir esta página de vez?</span><span style="display:flex;gap:8px"><button class="btn ghost" id="notaCancelaDel">Cancelar</button><button class="btn danger" id="notaConfirmaDel">Sim, excluir</button></span>`;
+  document.getElementById('notaCancelaDel').addEventListener('click', renderNota);
+  document.getElementById('notaConfirmaDel').addEventListener('click', async ()=>{
+    clearTimeout(NOTA_TIMER); NOTA_SUJA = false; NOTA_PEND = null;
+    const { error } = await sb.from('anotacoes').delete().eq('id', n.id);
+    if(error){ console.error('erro ao excluir anotacao', error); renderNota(); alertaNota('Não deu para excluir agora. Tente de novo.'); return; }
+    NOTAS = NOTAS.filter(x=>x.id!==n.id);
+    renderNota();
+  });
+}
+document.getElementById('notaNova').addEventListener('click', novaNota);
+document.getElementById('notaFiltro').addEventListener('change', async ()=>{ await salvarAgora(); NOTA_IDX = 0; renderNota(); });
+document.getElementById('notaBusca').addEventListener('input', async ()=>{ await salvarAgora(); NOTA_IDX = 0; renderNota(); });
+window.addEventListener('beforeunload', ()=>{ if(NOTA_SUJA) salvarAgora(); });
+
 document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click', ()=>showView(b.dataset.view)));
 document.getElementById('menuToggle').addEventListener('click', ()=> document.getElementById('sidebar').classList.toggle('open'));
 
@@ -1950,6 +2102,7 @@ async function carregarCurso(curso){
   timerAlvoTipo = null;
   timerAlvoId = null;
   SESSOES_ESTUDO = [];
+  NOTAS = null; NOTA_IDX = 0; NOTA_SUJA = false; NOTA_PEND = null;
 
   const cursoBox = document.getElementById('cursoAtualBox');
   if(MEUS_CURSOS.length>1){
