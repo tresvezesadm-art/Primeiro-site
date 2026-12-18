@@ -792,7 +792,7 @@
               <div class="qdia-resumo" id="qdiaResumo" aria-live="polite"></div>
             </div>
             <div class="qdia-vazio hidden" id="qdiaVazio"><strong>Registre suas questões para ver seu ritmo</strong><span id="qdiaVazioDica">Preencha Acertos e Feitas na aba Disciplinas e o gráfico aparece aqui, somando o que você fez em cada dia.</span></div>
-            <div class="qdia-ajuda">O gráfico soma sozinho, dia a dia, o que você preenche no campo Feitas da aba Disciplinas. Só aumentos contam: corrigir um número para baixo não desconta nada. Números digitados antes desta atualização não têm data e por isso não aparecem. O botão Registrar é opcional, para lançar um dia anterior com a data certa.</div>
+            <div class="qdia-ajuda">O gráfico soma sozinho, dia a dia, o que você preenche no campo Feitas da aba Disciplinas. Se você corrigir ou apagar um número no mesmo dia, o gráfico de hoje também se ajusta. Números de dias anteriores não mudam. Números digitados antes desta atualização não têm data e por isso não aparecem. O botão Registrar é opcional, para lançar um dia anterior com a data certa.</div>
           </div>
         </div>
 
@@ -2933,15 +2933,19 @@ window.addEventListener('resize', ()=>{
   qdiaResizeT = setTimeout(()=>{ if(qdiaVisivel()) renderQuestoesDia(); }, 200);
 });
 
-/* --- registro automático: aumentos de Feitas/Acertos na aba Disciplinas viram bateria de hoje --- */
+/* --- registro automático: o que muda em Feitas/Acertos na aba Disciplinas acompanha as baterias de hoje --- */
 // Por assunto (topico_id), guardado no aparelho por aluna:
-//   hf      : maior valor de Feitas visto HOJE (só o que passa disso conta; evita contar duas vezes
-//             quando a aluna apaga o campo e digita de novo)
+//   hf      : valor de referência de Feitas HOJE. Aumentos acima dele viram bateria de hoje; ao diminuir
+//             Feitas, as baterias de hoje são descontadas e a referência desce junto (o que foi
+//             descontado volta a contar se for digitado de novo). Evita contar duas vezes.
 //   pend    : saldo de acertos ainda não atribuído a nenhuma bateria. Pode ficar negativo no mesmo dia
-//             (correção para baixo), e aí os próximos aumentos primeiro "pagam" esse saldo
+//             (correção para baixo que não tinha o que descontar), e aí os próximos aumentos primeiro "pagam" esse saldo
 //   bat     : id da bateria de hoje criada por este fluxo (pode receber acertos depois, até o total)
 const AUTO_Q_KEY = 'adlinks_auto_questoes';
 let AUTO_Q = null, AUTO_FILA = Promise.resolve(), AUTO_AVISOU = false;
+// só em memória: questões de hoje já decididas mas ainda na fila (+ inserts pendentes, − descontos pendentes),
+// para que cliques rápidos calculem o desconto sobre o que o gráfico VAI ter, não só sobre o que já tem
+let AUTO_PEND_T = {};
 function autoQ(){
   const uid = CURRENT_USER ? CURRENT_USER.id : '', hoje = hojeIso();
   if(!AUTO_Q || AUTO_Q.u!==uid){
@@ -2949,59 +2953,125 @@ function autoQ(){
     if(!AUTO_Q || typeof AUTO_Q!=='object' || AUTO_Q.u!==uid || typeof AUTO_Q.t!=='object' || !AUTO_Q.t) AUTO_Q = {u:uid, d:hoje, t:{}};
   }
   if(AUTO_Q.d!==hoje){
-    // virou o dia: zera o "maior de hoje", a bateria de hoje e saldo negativo; acertos pendentes continuam valendo
+    // virou o dia: zera a referência de hoje, a bateria de hoje e saldo negativo; acertos pendentes continuam valendo
     Object.keys(AUTO_Q.t).forEach(k=>{ const e = AUTO_Q.t[k]; AUTO_Q.t[k] = {pend: Math.max(0, Number(e && e.pend)||0)}; });
     AUTO_Q.d = hoje;
   }
   return AUTO_Q;
 }
 function salvarAutoQ(){ try{ if(AUTO_Q) localStorage.setItem(AUTO_Q_KEY, JSON.stringify(AUTO_Q)); }catch(e){} }
-function limparAutoQuestoes(){ AUTO_Q = null; try{ localStorage.removeItem(AUTO_Q_KEY); }catch(e){} }
+function limparAutoQuestoes(){ AUTO_Q = null; AUTO_PEND_T = {}; try{ localStorage.removeItem(AUTO_Q_KEY); }catch(e){} }
 function avisoAutoFalhou(){
   if(AUTO_AVISOU) return;
   AUTO_AVISOU = true;
   try{ mostrarAviso('Seu desempenho foi salvo. Só o gráfico de questões por dia não foi atualizado agora.'); }catch(e){}
+}
+function autoPendAdd(topicoId, n){ AUTO_PEND_T[topicoId] = (Number(AUTO_PEND_T[topicoId])||0) + n; }
+// baterias de hoje do assunto já carregadas, da mais recente (inserida por último) para a mais antiga
+function bateriasHojeAssunto(topicoId, data){
+  return (state.baterias||[]).filter(b=> b.topico_id===topicoId && String(b.data||'').slice(0,10)===data).reverse();
+}
+function totalHojeEstimado(topicoId, data){
+  const s = bateriasHojeAssunto(topicoId, data).reduce((a,b)=> a + (Number(b.total)||0), 0);
+  return Math.max(0, s + (Number(AUTO_PEND_T[topicoId])||0));
 }
 function registrarAumentoAutomatico(topicoId, field, anterior, novo, salvo){
   if(!CURRENT_USER || !CURRENT_CURSO || !topicoId || !BATERIAS_DISPONIVEL) return;
   if(field!=='feitas' && field!=='acertos') return;
   const Q = autoQ();
   const e = Q.t[topicoId] = Q.t[topicoId] || {pend:0};
+  const data = hojeIso();
   if(field==='acertos'){
-    // saldo com sinal: aumento entra, correção para baixo sai (apagar e redigitar dá zero)
     const dif = novo - anterior;
-    e.pend = (Number(e.pend)||0) + dif;
+    if(dif >= 0){
+      // aumento entra no saldo (completa a bateria de hoje ou espera o próximo aumento de Feitas)
+      e.pend = (Number(e.pend)||0) + dif;
+      salvarAutoQ();
+      enfileirarAuto(async ()=>{
+        const r = await progressoSalvo(salvo);
+        if(!r.ok){ const x = autoQ().t[topicoId]; if(x){ x.pend = (Number(x.pend)||0) - dif; salvarAutoQ(); } return; }
+        if((Number(autoQ().t[topicoId] && autoQ().t[topicoId].pend)||0) > 0) await completarAcertosAuto(topicoId);
+      });
+      return;
+    }
+    // diminuiu: primeiro sai dos acertos que ainda não estão em nenhuma bateria; o resto sai das baterias de hoje
+    let resto = -dif;
+    const doSaldo = Math.min(Math.max(0, Number(e.pend)||0), resto);
+    e.pend = (Number(e.pend)||0) - doSaldo;
+    resto -= doSaldo;
     salvarAutoQ();
     enfileirarAuto(async ()=>{
       const r = await progressoSalvo(salvo);
-      if(!r.ok){ const x = autoQ().t[topicoId]; if(x){ x.pend = (Number(x.pend)||0) - dif; salvarAutoQ(); } return; }
-      if((Number(autoQ().t[topicoId] && autoQ().t[topicoId].pend)||0) > 0) await completarAcertosAuto(topicoId);
+      if(!r.ok){ const x = autoQ().t[topicoId]; if(x){ x.pend = (Number(x.pend)||0) + doSaldo; salvarAutoQ(); } return; }
+      if(!(resto > 0)) return;
+      const sobra = await descontarAcertosHoje(topicoId, resto, data);
+      // o que não havia para descontar hoje fica como saldo negativo (apagar e redigitar não cria acerto falso)
+      if(sobra > 0){ const x = autoQ().t[topicoId] = autoQ().t[topicoId] || {pend:0}; x.pend = (Number(x.pend)||0) - sobra; salvarAutoQ(); }
     });
     return;
   }
   // rb: valor salvo antes de uma falha do progresso (o state ficou à frente do banco); conta a partir dele
   const base = Number.isFinite(e.rb) ? Math.max(e.rb, Number.isFinite(e.hf) ? e.hf : e.rb)
                                      : Math.max(anterior, Number.isFinite(e.hf) ? e.hf : anterior);
+  // diminuiu (inclusive campo apagado = 0) em relação ao que já está contado. Com rb (o banco ficou com um valor
+  // mais antigo após uma falha), compara com ele: assim refazer a correção depois da falha ainda desconta
+  if(novo < base && (novo < anterior || Number.isFinite(e.rb))){
+    // desconta das baterias de hoje deste assunto, só o que existe hoje
+    const dEst = Math.min(base - novo, totalHojeEstimado(topicoId, data));
+    const refNova = Math.max(novo, base - dEst);
+    e.hf = refNova;
+    salvarAutoQ();
+    if(!(dEst > 0)) return;   // nada registrado hoje neste assunto: dias anteriores nunca mudam
+    autoPendAdd(topicoId, -dEst);
+    enfileirarAuto(async ()=>{
+      let feito = 0, aplicado = false;
+      try{
+        const r = await progressoSalvo(salvo);
+        if(!r.ok){
+          const x = autoQ().t[topicoId];
+          if(x && !Number.isFinite(x.rb)) x.rb = anterior;   // o banco continua com o valor anterior
+          return;
+        }
+        const x0 = autoQ().t[topicoId];
+        if(x0 && Number.isFinite(x0.rb)){ delete x0.rb; salvarAutoQ(); }
+        aplicado = true;
+        feito = await descontarFeitasHoje(topicoId, dEst, data, n=>{ autoPendAdd(topicoId, n); });
+      } finally {
+        autoPendAdd(topicoId, dEst - (aplicado ? feito : 0));
+        // se descontou menos que o previsto (falha ou nada a descontar), a referência sobe de volta
+        // na mesma medida: assim redigitar não soma em cima do que continuou no gráfico
+        const ideal = Math.max(novo, base - (aplicado ? feito : 0));
+        const x = autoQ().t[topicoId];
+        if(x && ideal > refNova && autoQ().d===data){ x.hf = (Number.isFinite(x.hf) ? x.hf : refNova) + (ideal - refNova); }
+        salvarAutoQ();
+      }
+    });
+    return;
+  }
   const delta = novo - base;
   e.hf = Math.max(base, novo);
   salvarAutoQ();
-  if(delta <= 0) return;   // reduções ou valores já contados hoje não geram registro
+  if(delta <= 0) return;   // valores já contados hoje não geram registro
   // decide AGORA (síncrono) quanto de acertos vai nesta bateria, para cliques rápidos não contarem duas vezes
   const acertos = Math.max(0, Math.min(delta, Number(e.pend)||0));
   e.pend = (Number(e.pend)||0) - acertos;
   salvarAutoQ();
-  const data = hojeIso();
+  autoPendAdd(topicoId, delta);
   enfileirarAuto(async ()=>{
-    const r = await progressoSalvo(salvo);
-    if(!r.ok){
-      // progresso não salvou: desfaz a conta deste aumento para ele poder ser contado quando salvar de novo
+    let pendLiberado = false;
+    const liberar = ()=>{ if(!pendLiberado){ pendLiberado = true; autoPendAdd(topicoId, -delta); } };
+    try{
+      const r = await progressoSalvo(salvo);
+      if(!r.ok){
+        // progresso não salvou: desfaz a conta deste aumento para ele poder ser contado quando salvar de novo
+        const x = autoQ().t[topicoId];
+        if(x){ if(x.hf===base+delta){ x.hf = base; x.rb = base; } x.pend = (Number(x.pend)||0) + acertos; salvarAutoQ(); }
+        return;
+      }
       const x = autoQ().t[topicoId];
-      if(x){ if(x.hf===base+delta){ x.hf = base; x.rb = base; } x.pend = (Number(x.pend)||0) + acertos; salvarAutoQ(); }
-      return;
-    }
-    const x = autoQ().t[topicoId];
-    if(x && Number.isFinite(x.rb)){ delete x.rb; salvarAutoQ(); }
-    await inserirBateriaAuto(topicoId, data, delta, acertos);
+      if(x && Number.isFinite(x.rb)){ delete x.rb; salvarAutoQ(); }
+      await inserirBateriaAuto(topicoId, data, delta, acertos, liberar);
+    } finally { liberar(); }
   });
 }
 async function progressoSalvo(salvo){
@@ -3019,7 +3089,7 @@ function tratarErroAuto(err){
   else avisoAutoFalhou();
 }
 function aposRegistroAuto(){ try{ renderRankingAssuntos(); renderQuestoesDia(); }catch(e){ console.warn('baterias: falha ao redesenhar', e); } }
-async function inserirBateriaAuto(topicoId, data, total, acertos){
+async function inserirBateriaAuto(topicoId, data, total, acertos, aoEntrarNoState){
   if(!BATERIAS_DISPONIVEL || !CURRENT_USER || !CURRENT_CURSO) return;
   const uid = CURRENT_USER.id, cursoId = CURRENT_CURSO.id;
   const linha = {aluno_id: uid, curso_id: cursoId, topico_id: topicoId, data, total, acertos};
@@ -3029,11 +3099,75 @@ async function inserirBateriaAuto(topicoId, data, total, acertos){
   if(!CURRENT_USER || CURRENT_USER.id!==uid || !CURRENT_CURSO || CURRENT_CURSO.id!==cursoId) return;   // trocou de curso no meio
   const id = res.data && res.data.id || null;
   state.baterias.push({id, topico_id: topicoId, data, total, acertos});
+  if(aoEntrarNoState) aoEntrarNoState();
   const Q = autoQ(), e = Q.t[topicoId] = Q.t[topicoId] || {pend:0};
   if(id && data===Q.d){ e.bat = id; salvarAutoQ(); }
   aposRegistroAuto();
   // acertos que chegaram enquanto o insert estava em andamento completam esta bateria
   if((Number(e.pend)||0) > 0) await completarAcertosAuto(topicoId);
+}
+// filtros de toda alteração/remoção automática: só a linha certa, da aluna, do curso, do assunto e de hoje
+function filtroBateriaHoje(q, b, uid, cursoId, topicoId, data){
+  return q.eq('id', b.id).eq('aluno_id', uid).eq('topico_id', topicoId).eq('curso_id', cursoId).eq('data', data);
+}
+// Feitas diminuiu: tira `quanto` das baterias de hoje deste assunto, da mais recente para a mais antiga.
+// Devolve quanto foi de fato descontado. Para no primeiro erro (nunca desconta "no escuro").
+async function descontarFeitasHoje(topicoId, quanto, data, aoMudarState){
+  if(!BATERIAS_DISPONIVEL || !CURRENT_USER || !CURRENT_CURSO || hojeIso()!==data) return 0;
+  const uid = CURRENT_USER.id, cursoId = CURRENT_CURSO.id;
+  let resto = quanto, feito = 0, mudou = false;
+  for(const b of bateriasHojeAssunto(topicoId, data)){
+    if(!(resto > 0)) break;
+    if(!b.id) continue;
+    if(!CURRENT_USER || CURRENT_USER.id!==uid || !CURRENT_CURSO || CURRENT_CURSO.id!==cursoId) break;
+    const total = Number(b.total)||0, ac = Number(b.acertos)||0;
+    if(total <= 0) continue;
+    let res;
+    if(total <= resto){
+      try{ res = await filtroBateriaHoje(sb.from('baterias').delete(), b, uid, cursoId, topicoId, data); }catch(err){ res = {error:err}; }
+      if(!res || res.error){ tratarErroAuto(res ? res.error : null); break; }
+      const i = state.baterias.indexOf(b); if(i>=0) state.baterias.splice(i,1);
+      resto -= total; feito += total; mudou = true;
+      if(aoMudarState) aoMudarState(total);
+      devolverAcertosAoSaldo(topicoId, ac, b.id);
+    } else {
+      const novoTotal = total - resto, novoAc = Math.min(ac, novoTotal);
+      try{ res = await filtroBateriaHoje(sb.from('baterias').update({total: novoTotal, acertos: novoAc}), b, uid, cursoId, topicoId, data); }catch(err){ res = {error:err}; }
+      if(!res || res.error){ tratarErroAuto(res ? res.error : null); break; }
+      b.total = novoTotal; b.acertos = novoAc;
+      feito += resto; if(aoMudarState) aoMudarState(resto); resto = 0; mudou = true;
+      devolverAcertosAoSaldo(topicoId, ac - novoAc, null);
+    }
+  }
+  if(mudou) aposRegistroAuto();
+  return feito;
+}
+// acertos que saíram do gráfico junto com as questões continuam no campo Acertos: voltam ao saldo
+function devolverAcertosAoSaldo(topicoId, n, idApagado){
+  const Q = autoQ(), e = Q.t[topicoId] = Q.t[topicoId] || {pend:0};
+  if(n > 0) e.pend = (Number(e.pend)||0) + n;
+  if(idApagado && e.bat===idApagado) delete e.bat;
+  salvarAutoQ();
+}
+// Acertos diminuiu: tira `quanto` dos acertos das baterias de hoje (mais recente primeiro), sem passar de zero.
+// Devolve o que sobrou sem descontar.
+async function descontarAcertosHoje(topicoId, quanto, data){
+  if(!BATERIAS_DISPONIVEL || !CURRENT_USER || !CURRENT_CURSO || hojeIso()!==data) return quanto;
+  const uid = CURRENT_USER.id, cursoId = CURRENT_CURSO.id;
+  let resto = quanto, mudou = false;
+  for(const b of bateriasHojeAssunto(topicoId, data)){
+    if(!(resto > 0)) break;
+    const ac = Number(b.acertos)||0;
+    if(!b.id || ac <= 0) continue;
+    if(!CURRENT_USER || CURRENT_USER.id!==uid || !CURRENT_CURSO || CURRENT_CURSO.id!==cursoId) break;
+    const tira = Math.min(ac, resto), novo = Math.min(ac - tira, Number(b.total)||0);
+    let res;
+    try{ res = await filtroBateriaHoje(sb.from('baterias').update({acertos: novo}), b, uid, cursoId, topicoId, data); }catch(err){ res = {error:err}; }
+    if(!res || res.error){ tratarErroAuto(res ? res.error : null); break; }
+    b.acertos = novo; resto -= tira; mudou = true;
+  }
+  if(mudou) aposRegistroAuto();
+  return resto;
 }
 async function completarAcertosAuto(topicoId){
   if(!BATERIAS_DISPONIVEL || !CURRENT_USER || !CURRENT_CURSO) return;
