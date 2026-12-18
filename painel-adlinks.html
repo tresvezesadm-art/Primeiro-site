@@ -778,7 +778,7 @@
         <div class="card bloco" id="qdiaCard">
           <div class="bloco-head">
             <h2><button type="button" class="bloco-toggle" id="blocoQdiaBtn" data-bloco="qdia" aria-expanded="false" aria-controls="blocoQdiaCorpo"><span class="chev" aria-hidden="true">›</span><span>Questões por dia (14 dias)</span></button></h2>
-            <button type="button" class="btn gold btn-registrar" onclick="abrirRegistroQuestoes(this)">+ Registrar questões</button>
+            <button type="button" class="btn gold btn-registrar" onclick="abrirRegistroQuestoes(this)" data-dica="Opcional: use para lançar questões de um dia anterior, com a data certa. O que você preenche na aba Disciplinas já entra no gráfico sozinho." title="Opcional: use para lançar questões de um dia anterior, com a data certa. O que você preenche na aba Disciplinas já entra no gráfico sozinho.">+ Registrar (opcional)</button>
           </div>
           <div class="qdia-aviso hidden" id="qdiaIndisponivel" role="status">O registro de questões ainda não está disponível. Volte em breve.</div>
           <div class="bloco-corpo" id="blocoQdiaCorpo" hidden>
@@ -791,8 +791,8 @@
               <div class="qdia-wrap"><canvas id="graficoQuestoesDia" role="img" aria-label="Gráfico de questões resolvidas por dia nos últimos 14 dias"></canvas></div>
               <div class="qdia-resumo" id="qdiaResumo" aria-live="polite"></div>
             </div>
-            <div class="qdia-vazio hidden" id="qdiaVazio"><strong>Registre suas questões para ver seu ritmo</strong><span id="qdiaVazioDica">Toque em "Registrar questões" depois de cada bateria e o gráfico aparece aqui.</span></div>
-            <div class="qdia-ajuda">Só entram no gráfico as baterias registradas por aqui, com data. Acertos e feitas digitados antes na aba Disciplinas não têm data e por isso não aparecem.</div>
+            <div class="qdia-vazio hidden" id="qdiaVazio"><strong>Registre suas questões para ver seu ritmo</strong><span id="qdiaVazioDica">Preencha Acertos e Feitas na aba Disciplinas e o gráfico aparece aqui, somando o que você fez em cada dia.</span></div>
+            <div class="qdia-ajuda">O gráfico soma sozinho, dia a dia, o que você preenche no campo Feitas da aba Disciplinas. Só aumentos contam: corrigir um número para baixo não desconta nada. Números digitados antes desta atualização não têm data e por isso não aparecem. O botão Registrar é opcional, para lançar um dia anterior com a data certa.</div>
           </div>
         </div>
 
@@ -900,7 +900,7 @@
         <div class="toolbar">
           <input class="search-input" id="discSearch" placeholder="Buscar tópico, sigla ou disciplina...">
           <button class="btn ghost" id="discExpandAll">Expandir tudo</button>
-          <button type="button" class="btn gold btn-registrar" id="discRegistrar" onclick="abrirRegistroQuestoes(this)">+ Registrar questões</button>
+          <button type="button" class="btn gold btn-registrar" id="discRegistrar" onclick="abrirRegistroQuestoes(this)" data-dica="Opcional: use para lançar questões de um dia anterior, com a data certa. O que você preenche na aba Disciplinas já entra no gráfico sozinho." title="Opcional: use para lançar questões de um dia anterior, com a data certa. O que você preenche na aba Disciplinas já entra no gráfico sozinho.">+ Registrar (opcional)</button>
         </div>
         <div id="discList"></div>
       </section>
@@ -994,7 +994,7 @@
     <div class="card modal-caixa" role="dialog" aria-modal="true" aria-labelledby="regTitulo" aria-describedby="regSub">
       <button type="button" class="modal-fechar" onclick="fecharRegistroQuestoes()" aria-label="Fechar">✕</button>
       <h2 id="regTitulo">Registrar questões</h2>
-      <p class="modal-sub" id="regSub">Anote a bateria que você acabou de fazer. Os números somam no desempenho do assunto.</p>
+      <p class="modal-sub" id="regSub">Opcional. O que você preenche na aba Disciplinas já entra no gráfico sozinho. Use aqui para lançar uma bateria com a data certa, por exemplo de um dia anterior. Os números somam no desempenho do assunto.</p>
       <form id="regForm" novalidate>
         <div class="modal-campos">
           <div class="full">
@@ -2021,6 +2021,7 @@ function renderDisciplinas(filter, forceOpenAll){
 }
 function updateTopic(key, subjIdx, field, val){
   const st = topicState(key);
+  const anterior = Number(st[field])||0;
   st[field] = Math.max(0, Number(val)||0);
   const p = pct(st.acertos, st.feitas);
   const badgeEl = document.getElementById('pct-'+key);
@@ -2038,7 +2039,11 @@ function updateTopic(key, subjIdx, field, val){
   const ti = Number(key.split('-')[1]);
   const topico = DATA.disciplinas[subjIdx].topics[ti];
   if(topico && topico.id && CURRENT_USER){
-    upsertProgressoTopico(topico.id, st.acertos, st.feitas).then(({error})=>{ if(error) console.error('erro ao salvar tópico', error); });
+    const salvo = upsertProgressoTopico(topico.id, st.acertos, st.feitas).then(r=>r, e=>({error:e}));
+    salvo.then(({error})=>{ if(error) console.error('erro ao salvar tópico', error); });
+    // gráfico automático: registra o aumento como bateria de hoje. O salvamento acima nunca espera por isso;
+    // a bateria é que só é gravada depois que o progresso salvou (senão, ao recarregar, contaria de novo)
+    try{ registrarAumentoAutomatico(topico.id, field, anterior, st[field], salvo); }catch(e){ console.warn('baterias: registro automático ignorado', e); }
   }
 }
 // caminho único de gravação de acertos/feitas de um tópico (usado por updateTopic e pelo registro de questões)
@@ -2188,6 +2193,7 @@ document.getElementById('btnReset').addEventListener('click', async ()=>{
     sb.from('progresso_simulados').delete().eq('aluno_id', CURRENT_USER.id),
     sb.from('progresso_revisoes').delete().eq('aluno_id', CURRENT_USER.id),
     sb.from('metas_dia').delete().eq('aluno_id', CURRENT_USER.id),
+    Promise.resolve(limparAutoQuestoes()),
     BATERIAS_DISPONIVEL ? sb.from('baterias').delete().eq('aluno_id', CURRENT_USER.id) : Promise.resolve(),
   ]);
   location.reload();
@@ -2772,7 +2778,7 @@ async function carregarBaterias(){
 function atualizarDisponibilidadeRegistro(){
   document.querySelectorAll('.btn-registrar').forEach(b=>{
     b.disabled = !BATERIAS_DISPONIVEL;
-    if(BATERIAS_DISPONIVEL) b.removeAttribute('title'); else b.title = 'O registro de questões ainda não está disponível';
+    if(BATERIAS_DISPONIVEL){ if(b.dataset.dica) b.title = b.dataset.dica; else b.removeAttribute('title'); } else b.title = 'O registro de questões ainda não está disponível';
   });
   const disc = document.getElementById('discRegistrar');
   if(disc) disc.classList.toggle('hidden', !BATERIAS_DISPONIVEL);
@@ -2926,6 +2932,128 @@ window.addEventListener('resize', ()=>{
   clearTimeout(qdiaResizeT);
   qdiaResizeT = setTimeout(()=>{ if(qdiaVisivel()) renderQuestoesDia(); }, 200);
 });
+
+/* --- registro automático: aumentos de Feitas/Acertos na aba Disciplinas viram bateria de hoje --- */
+// Por assunto (topico_id), guardado no aparelho por aluna:
+//   hf      : maior valor de Feitas visto HOJE (só o que passa disso conta; evita contar duas vezes
+//             quando a aluna apaga o campo e digita de novo)
+//   pend    : saldo de acertos ainda não atribuído a nenhuma bateria. Pode ficar negativo no mesmo dia
+//             (correção para baixo), e aí os próximos aumentos primeiro "pagam" esse saldo
+//   bat     : id da bateria de hoje criada por este fluxo (pode receber acertos depois, até o total)
+const AUTO_Q_KEY = 'adlinks_auto_questoes';
+let AUTO_Q = null, AUTO_FILA = Promise.resolve(), AUTO_AVISOU = false;
+function autoQ(){
+  const uid = CURRENT_USER ? CURRENT_USER.id : '', hoje = hojeIso();
+  if(!AUTO_Q || AUTO_Q.u!==uid){
+    try{ AUTO_Q = JSON.parse(localStorage.getItem(AUTO_Q_KEY)||'null'); }catch(e){ AUTO_Q = null; }
+    if(!AUTO_Q || typeof AUTO_Q!=='object' || AUTO_Q.u!==uid || typeof AUTO_Q.t!=='object' || !AUTO_Q.t) AUTO_Q = {u:uid, d:hoje, t:{}};
+  }
+  if(AUTO_Q.d!==hoje){
+    // virou o dia: zera o "maior de hoje", a bateria de hoje e saldo negativo; acertos pendentes continuam valendo
+    Object.keys(AUTO_Q.t).forEach(k=>{ const e = AUTO_Q.t[k]; AUTO_Q.t[k] = {pend: Math.max(0, Number(e && e.pend)||0)}; });
+    AUTO_Q.d = hoje;
+  }
+  return AUTO_Q;
+}
+function salvarAutoQ(){ try{ if(AUTO_Q) localStorage.setItem(AUTO_Q_KEY, JSON.stringify(AUTO_Q)); }catch(e){} }
+function limparAutoQuestoes(){ AUTO_Q = null; try{ localStorage.removeItem(AUTO_Q_KEY); }catch(e){} }
+function avisoAutoFalhou(){
+  if(AUTO_AVISOU) return;
+  AUTO_AVISOU = true;
+  try{ mostrarAviso('Seu desempenho foi salvo. Só o gráfico de questões por dia não foi atualizado agora.'); }catch(e){}
+}
+function registrarAumentoAutomatico(topicoId, field, anterior, novo, salvo){
+  if(!CURRENT_USER || !CURRENT_CURSO || !topicoId || !BATERIAS_DISPONIVEL) return;
+  if(field!=='feitas' && field!=='acertos') return;
+  const Q = autoQ();
+  const e = Q.t[topicoId] = Q.t[topicoId] || {pend:0};
+  if(field==='acertos'){
+    // saldo com sinal: aumento entra, correção para baixo sai (apagar e redigitar dá zero)
+    const dif = novo - anterior;
+    e.pend = (Number(e.pend)||0) + dif;
+    salvarAutoQ();
+    enfileirarAuto(async ()=>{
+      const r = await progressoSalvo(salvo);
+      if(!r.ok){ const x = autoQ().t[topicoId]; if(x){ x.pend = (Number(x.pend)||0) - dif; salvarAutoQ(); } return; }
+      if((Number(autoQ().t[topicoId] && autoQ().t[topicoId].pend)||0) > 0) await completarAcertosAuto(topicoId);
+    });
+    return;
+  }
+  // rb: valor salvo antes de uma falha do progresso (o state ficou à frente do banco); conta a partir dele
+  const base = Number.isFinite(e.rb) ? Math.max(e.rb, Number.isFinite(e.hf) ? e.hf : e.rb)
+                                     : Math.max(anterior, Number.isFinite(e.hf) ? e.hf : anterior);
+  const delta = novo - base;
+  e.hf = Math.max(base, novo);
+  salvarAutoQ();
+  if(delta <= 0) return;   // reduções ou valores já contados hoje não geram registro
+  // decide AGORA (síncrono) quanto de acertos vai nesta bateria, para cliques rápidos não contarem duas vezes
+  const acertos = Math.max(0, Math.min(delta, Number(e.pend)||0));
+  e.pend = (Number(e.pend)||0) - acertos;
+  salvarAutoQ();
+  const data = hojeIso();
+  enfileirarAuto(async ()=>{
+    const r = await progressoSalvo(salvo);
+    if(!r.ok){
+      // progresso não salvou: desfaz a conta deste aumento para ele poder ser contado quando salvar de novo
+      const x = autoQ().t[topicoId];
+      if(x){ if(x.hf===base+delta){ x.hf = base; x.rb = base; } x.pend = (Number(x.pend)||0) + acertos; salvarAutoQ(); }
+      return;
+    }
+    const x = autoQ().t[topicoId];
+    if(x && Number.isFinite(x.rb)){ delete x.rb; salvarAutoQ(); }
+    await inserirBateriaAuto(topicoId, data, delta, acertos);
+  });
+}
+async function progressoSalvo(salvo){
+  if(!salvo) return {ok:true};
+  try{ const r = await salvo; return {ok: !(r && r.error)}; }catch(e){ return {ok:false}; }
+}
+function enfileirarAuto(fn){
+  // uma gravação de cada vez, na ordem dos inputs (o update de acertos precisa do id do insert anterior)
+  AUTO_FILA = AUTO_FILA.then(fn).catch(err=> console.warn('baterias: registro automático falhou', err));
+  return AUTO_FILA;
+}
+function tratarErroAuto(err){
+  console.warn('baterias: registro automático não gravou', err);
+  if(erroTabelaInexistente(err)){ BATERIAS_DISPONIVEL = false; try{ atualizarDisponibilidadeRegistro(); }catch(e){} }
+  else avisoAutoFalhou();
+}
+function aposRegistroAuto(){ try{ renderRankingAssuntos(); renderQuestoesDia(); }catch(e){ console.warn('baterias: falha ao redesenhar', e); } }
+async function inserirBateriaAuto(topicoId, data, total, acertos){
+  if(!BATERIAS_DISPONIVEL || !CURRENT_USER || !CURRENT_CURSO) return;
+  const uid = CURRENT_USER.id, cursoId = CURRENT_CURSO.id;
+  const linha = {aluno_id: uid, curso_id: cursoId, topico_id: topicoId, data, total, acertos};
+  let res;
+  try{ res = await sb.from('baterias').insert(linha).select('id').single(); }catch(e){ res = {error:e}; }
+  if(!res || res.error){ tratarErroAuto(res ? res.error : null); return; }
+  if(!CURRENT_USER || CURRENT_USER.id!==uid || !CURRENT_CURSO || CURRENT_CURSO.id!==cursoId) return;   // trocou de curso no meio
+  const id = res.data && res.data.id || null;
+  state.baterias.push({id, topico_id: topicoId, data, total, acertos});
+  const Q = autoQ(), e = Q.t[topicoId] = Q.t[topicoId] || {pend:0};
+  if(id && data===Q.d){ e.bat = id; salvarAutoQ(); }
+  aposRegistroAuto();
+  // acertos que chegaram enquanto o insert estava em andamento completam esta bateria
+  if((Number(e.pend)||0) > 0) await completarAcertosAuto(topicoId);
+}
+async function completarAcertosAuto(topicoId){
+  if(!BATERIAS_DISPONIVEL || !CURRENT_USER || !CURRENT_CURSO) return;
+  const Q = autoQ(), e = Q.t[topicoId];
+  if(!e || !e.bat || !((Number(e.pend)||0) > 0)) return;
+  // só completa a bateria de hoje criada por este fluxo, que esteja carregada no gráfico e com acertos < total
+  const b = (state.baterias||[]).find(x=> x.id===e.bat && String(x.data||'').slice(0,10)===Q.d);
+  if(!b) return;
+  const total = Number(b.total)||0, atual = Number(b.acertos)||0;
+  const add = Math.min(Number(e.pend)||0, total - atual);
+  if(!(add > 0)) return;
+  const novo = atual + add;
+  e.pend = (Number(e.pend)||0) - add;
+  salvarAutoQ();
+  let res;
+  try{ res = await sb.from('baterias').update({acertos: novo}).eq('id', b.id).eq('aluno_id', CURRENT_USER.id); }catch(err){ res = {error:err}; }
+  if(!res || res.error){ tratarErroAuto(res ? res.error : null); return; }   // não devolve à pendência: na dúvida, nunca contar duas vezes
+  b.acertos = novo;
+  aposRegistroAuto();
+}
 
 /* --- modal registrar questões --- */
 let REG_GATILHO = null, REG_SALVANDO = false;
