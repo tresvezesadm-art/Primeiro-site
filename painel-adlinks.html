@@ -155,6 +155,77 @@
   .bar-row{display:grid; grid-template-columns:170px 1fr 52px; align-items:center; gap:12px; padding:8px 0;}
   .bar-row .name{font-size:13px; font-weight:600; color:var(--navy-deeper);}
   .bar-row .pct{font-size:12.5px; font-weight:700; color:var(--muted); text-align:right;}
+  /* ranking de assuntos (mais fracos / mais fortes) */
+  .rank-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;}
+  .rank-toggle{padding:5px 12px; font-size:12px;}
+  .bar-row.rank-row{grid-template-columns:22px minmax(0,1fr) auto 58px; border-bottom:1px solid var(--border);}
+  .bar-row.rank-row:last-child{border-bottom:none;}
+  .rank-row .pos{font-size:12px; font-weight:700; color:var(--muted); text-align:center;}
+  .rank-row .name{line-height:1.35; overflow-wrap:anywhere;}
+  .rank-row .disc{display:block; font-size:11.5px; font-weight:400; color:var(--muted); margin-top:2px;}
+  .rank-row .qtd{font-size:12.5px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums;}
+  .rank-row .badge{justify-self:end; text-align:center; min-width:52px;}
+  .rank-vazio{font-size:13px; color:var(--muted); padding:14px 4px; text-align:center;}
+  @media(max-width:640px){
+    .bar-row.rank-row{grid-template-columns:18px minmax(0,1fr) auto; row-gap:4px;}
+    .rank-row .qtd{grid-column:2; grid-row:2;}
+    .rank-row .badge{grid-column:3; grid-row:1 / span 2; align-self:center;}
+  }
+  /* blocos recolhíveis do painel (ranking e questões por dia) */
+  .bloco{margin-top:26px;}
+  .bloco-head{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+  .bloco-head h2{font-size:16px; margin:0; flex:1 1 240px; min-width:0;}
+  .bloco-toggle{display:flex; align-items:center; gap:10px; width:100%; background:transparent; border:none; padding:4px 0; margin:0; text-align:left; font:inherit; color:inherit; cursor:pointer; border-radius:8px;}
+  .bloco-toggle .chev{display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; background:var(--gold-soft); color:var(--navy-deeper); font-size:15px; font-weight:700; line-height:1; transition:transform .2s ease; flex-shrink:0;}
+  .bloco-toggle[aria-expanded="true"] .chev{transform:rotate(90deg);}
+  .bloco-toggle .bloco-sub{font-family:'Plus Jakarta Sans',sans-serif; font-size:12px; font-weight:600; color:var(--muted); margin-left:auto; padding-left:8px; white-space:nowrap;}
+  .bloco-corpo{margin-top:16px;}
+  .bloco-corpo[hidden]{display:none;}
+  .bloco .rank-sub{box-shadow:none; padding:18px;}
+  .btn-registrar{padding:8px 14px; font-size:13px; white-space:nowrap;}
+  .btn-registrar:disabled{opacity:.5; cursor:not-allowed;}
+  @media(max-width:640px){ .bloco-toggle .bloco-sub{display:none;} .bloco .rank-sub{padding:14px;} }
+  /* questões por dia */
+  .qdia-legenda{display:flex; flex-wrap:wrap; gap:14px; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:12px;}
+  .qdia-legenda span{display:inline-flex; align-items:center; gap:6px;}
+  .qdia-sw{width:12px; height:12px; border-radius:3px; display:inline-block;}
+  :root{ --qdia-bateu:var(--navy); --qdia-abaixo:color-mix(in srgb, var(--blue-tag) 36%, var(--paper)); --qdia-meta:var(--gold); --qdia-meta-txt:#8a6d1f; }
+  :root[data-tema="escuro"]{ --qdia-abaixo:color-mix(in srgb, var(--navy) 50%, var(--paper)); --qdia-meta-txt:#F5D36B; }
+  .qdia-sw.bateu{background:var(--qdia-bateu);}
+  .qdia-sw.abaixo{background:var(--qdia-abaixo); box-shadow:inset 0 0 0 1.5px var(--qdia-bateu);}
+  .qdia-sw.meta{width:20px; height:0; border-top:2.5px dashed var(--qdia-meta); border-radius:0;}
+  .qdia-legenda .leg-meta{color:var(--qdia-meta-txt);}
+  .qdia-wrap{position:relative; width:100%; height:260px;}
+  .qdia-resumo{margin-top:10px; font-size:12.5px; font-weight:600; color:var(--muted);}
+  .qdia-ajuda{margin-top:6px; font-size:11.5px; color:var(--muted);}
+  .qdia-vazio{text-align:center; padding:34px 16px; color:var(--muted); font-size:13.5px; border:1px dashed var(--border); border-radius:12px;}
+  .qdia-vazio strong{display:block; color:var(--navy-deeper); font-size:15px; margin-bottom:4px;}
+  .qdia-aviso{font-size:12px; color:var(--muted); margin-top:8px;}
+  @media(max-width:640px){ .qdia-wrap{height:220px;} .qdia-legenda{gap:10px; font-size:11.5px;} }
+  /* modal registrar questões */
+  .modal-fundo{position:fixed; inset:0; z-index:60; background:rgba(8,18,38,.55); display:flex; align-items:center; justify-content:center; padding:16px;}
+  .modal-fundo[hidden]{display:none;}
+  .modal-caixa{width:100%; max-width:440px; max-height:calc(100vh - 32px); overflow-y:auto; position:relative;}
+  .modal-caixa h2{font-size:18px; margin:0 0 4px;}
+  .modal-caixa .modal-sub{font-size:12.5px; color:var(--muted); margin:0 0 16px;}
+  .modal-campos{display:grid; grid-template-columns:1fr 1fr; gap:12px 14px;}
+  .modal-campos .full{grid-column:1 / -1;}
+  .modal-campos label{display:block; font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; margin-bottom:5px;}
+  .modal-campos select,.modal-campos input{width:100%; padding:9px 11px; border:1px solid var(--border); border-radius:9px; font-size:14px; background:#fff; color:var(--ink);}
+  .modal-campos select:focus,.modal-campos input:focus{outline:2px solid var(--gold); border-color:var(--gold);}
+  .modal-campos [aria-invalid="true"]{border-color:var(--red);}
+  .modal-erro{min-height:18px; font-size:12.5px; font-weight:600; color:var(--red); margin-top:12px;}
+  .modal-acoes{display:flex; gap:10px; justify-content:flex-end; margin-top:12px; flex-wrap:wrap;}
+  .modal-fechar{position:absolute; top:12px; right:14px; background:transparent; border:none; color:var(--muted); font-size:18px; line-height:1; padding:4px;}
+  :root[data-tema="escuro"] .modal-campos select,
+  :root[data-tema="escuro"] .modal-campos input{background:var(--campo); color:var(--ink); border-color:#34415F;}
+  :root[data-tema="escuro"] .modal-fundo{background:rgba(0,0,0,.6);}
+  /* aviso rápido (toast) */
+  .aviso-toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:70; max-width:min(520px, calc(100vw - 32px)); background:var(--navy-dark); color:#fff; padding:12px 16px; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.3); font-size:13.5px; font-weight:600; display:flex; gap:12px; align-items:flex-start;}
+  .aviso-toast[hidden]{display:none;}
+  .aviso-toast.alerta{background:#7A2E2B;}
+  .aviso-toast button{background:transparent; border:none; color:rgba(255,255,255,.8); font-size:16px; line-height:1; padding:0 2px;}
+  @media(max-width:640px){ .modal-campos{grid-template-columns:1fr 1fr;} .aviso-toast{bottom:90px;} }
 
   .trail{display:flex; align-items:center; overflow-x:auto; padding:22px 6px 10px; gap:0;}
   .trail .wk{flex:0 0 auto; display:flex; flex-direction:column; align-items:center; width:52px; position:relative;}
@@ -631,6 +702,27 @@
           </div>
         </div>
 
+        <div class="card bloco" id="qdiaCard">
+          <div class="bloco-head">
+            <h2><button type="button" class="bloco-toggle" id="blocoQdiaBtn" data-bloco="qdia" aria-expanded="false" aria-controls="blocoQdiaCorpo"><span class="chev" aria-hidden="true">›</span><span>Questões por dia (14 dias)</span></button></h2>
+            <button type="button" class="btn gold btn-registrar" onclick="abrirRegistroQuestoes(this)">+ Registrar questões</button>
+          </div>
+          <div class="qdia-aviso hidden" id="qdiaIndisponivel" role="status">O registro de questões ainda não está disponível. Volte em breve.</div>
+          <div class="bloco-corpo" id="blocoQdiaCorpo" hidden>
+            <div id="qdiaConteudo">
+              <div class="qdia-legenda">
+                <span><i class="qdia-sw bateu"></i>Meta batida</span>
+                <span><i class="qdia-sw abaixo"></i>Abaixo da meta</span>
+                <span class="leg-meta"><i class="qdia-sw meta"></i><span id="qdiaMetaLeg">Meta diária</span></span>
+              </div>
+              <div class="qdia-wrap"><canvas id="graficoQuestoesDia" role="img" aria-label="Gráfico de questões resolvidas por dia nos últimos 14 dias"></canvas></div>
+              <div class="qdia-resumo" id="qdiaResumo" aria-live="polite"></div>
+            </div>
+            <div class="qdia-vazio hidden" id="qdiaVazio"><strong>Registre suas questões para ver seu ritmo</strong><span id="qdiaVazioDica">Toque em "Registrar questões" depois de cada bateria e o gráfico aparece aqui.</span></div>
+            <div class="qdia-ajuda">Só entram no gráfico as baterias registradas por aqui, com data. Acertos e feitas digitados antes na aba Disciplinas não têm data e por isso não aparecem.</div>
+          </div>
+        </div>
+
         <div class="grid cols-2" style="margin-top:26px; align-items:start;">
           <div class="card">
             <div class="section-title" style="margin-top:0;"><h2 style="font-size:16px;">Desempenho por disciplina</h2></div>
@@ -639,6 +731,30 @@
           <div class="card">
             <div class="section-title" style="margin-top:0;"><h2 style="font-size:16px;">Simulados</h2></div>
             <div id="simBars"></div>
+          </div>
+        </div>
+
+        <div class="card bloco" id="rankCard" style="margin-top:18px;">
+          <div class="bloco-head">
+            <h2><button type="button" class="bloco-toggle" id="blocoRankBtn" data-bloco="rank" aria-expanded="false" aria-controls="blocoRankCorpo"><span class="chev" aria-hidden="true">›</span><span>Assuntos mais fracos e mais fortes</span><span class="bloco-sub">toque para ver</span></button></h2>
+          </div>
+          <div class="bloco-corpo" id="blocoRankCorpo" hidden>
+            <div class="grid cols-2" style="align-items:start;" id="rankGrid">
+              <div class="card rank-sub">
+                <div class="section-title rank-head" style="margin-top:0;">
+                  <h3 style="font-size:15px; margin:0;">Assuntos mais fracos</h3>
+                  <button type="button" class="btn ghost rank-toggle" data-rank="fracos" onclick="alternarRanking('fracos')" aria-pressed="false">Ver 10</button>
+                </div>
+                <div id="rankFracos"></div>
+              </div>
+              <div class="card rank-sub">
+                <div class="section-title rank-head" style="margin-top:0;">
+                  <h3 style="font-size:15px; margin:0;">Assuntos mais fortes</h3>
+                  <button type="button" class="btn ghost rank-toggle" data-rank="fortes" onclick="alternarRanking('fortes')" aria-pressed="false">Ver 10</button>
+                </div>
+                <div id="rankFortes"></div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -688,6 +804,11 @@
                 <label style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; display:block; margin-bottom:5px;">Duração do bloco (min)</label>
                 <input type="number" id="simDuracaoBloco" class="num-input" style="width:72px;" min="10" step="5" value="50" oninput="renderSimuladorHoras()">
               </div>
+              <div>
+                <label for="cfgMetaQuestoes" style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; display:block; margin-bottom:5px;">Meta de questões por dia</label>
+                <input type="number" id="cfgMetaQuestoes" class="num-input" style="width:72px;" min="1" max="500" step="1" value="30" inputmode="numeric" onchange="salvarMetaQuestoes(this)">
+                <div id="cfgMetaQuestoesMsg" style="font-size:11.5px; color:var(--muted); margin-top:4px; min-height:15px;" aria-live="polite"></div>
+              </div>
             </div>
             <div id="simuladorResumo" style="font-size:13.5px; font-weight:700; color:var(--navy-deeper); margin-bottom:14px;"></div>
             <div id="simuladorLista"></div>
@@ -706,6 +827,7 @@
         <div class="toolbar">
           <input class="search-input" id="discSearch" placeholder="Buscar tópico, sigla ou disciplina...">
           <button class="btn ghost" id="discExpandAll">Expandir tudo</button>
+          <button type="button" class="btn gold btn-registrar" id="discRegistrar" onclick="abrirRegistroQuestoes(this)">+ Registrar questões</button>
         </div>
         <div id="discList"></div>
       </section>
@@ -789,6 +911,45 @@
       <button class="btn-reset" onclick="resetTimer()">Zerar</button>
     </div>
   </div>
+
+  <!-- MODAL: registrar questões -->
+  <div class="modal-fundo" id="regModal" hidden>
+    <div class="card modal-caixa" role="dialog" aria-modal="true" aria-labelledby="regTitulo" aria-describedby="regSub">
+      <button type="button" class="modal-fechar" onclick="fecharRegistroQuestoes()" aria-label="Fechar">✕</button>
+      <h2 id="regTitulo">Registrar questões</h2>
+      <p class="modal-sub" id="regSub">Anote a bateria que você acabou de fazer. Os números somam no desempenho do assunto.</p>
+      <form id="regForm" novalidate>
+        <div class="modal-campos">
+          <div class="full">
+            <label for="regDisciplina">Disciplina</label>
+            <select id="regDisciplina" required></select>
+          </div>
+          <div class="full">
+            <label for="regAssunto">Assunto</label>
+            <select id="regAssunto" required></select>
+          </div>
+          <div class="full">
+            <label for="regData">Data</label>
+            <input type="date" id="regData" required>
+          </div>
+          <div>
+            <label for="regTotal">Questões feitas</label>
+            <input type="number" id="regTotal" min="1" max="1000" step="1" inputmode="numeric" required>
+          </div>
+          <div>
+            <label for="regAcertos">Acertos</label>
+            <input type="number" id="regAcertos" min="0" max="1000" step="1" inputmode="numeric" required>
+          </div>
+        </div>
+        <div class="modal-erro" id="regErro" role="alert"></div>
+        <div class="modal-acoes">
+          <button type="button" class="btn ghost" onclick="fecharRegistroQuestoes()">Cancelar</button>
+          <button type="submit" class="btn gold" id="regSalvar">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="aviso-toast" id="avisoToast" role="status" aria-live="polite" hidden><span id="avisoToastTxt"></span><button type="button" onclick="fecharAviso()" aria-label="Fechar aviso">✕</button></div>
 </div>
 
 <script>
@@ -800,7 +961,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let DATA = {disciplinas:[], cronograma:[], simulados:[]};
 let CURRENT_USER = null;
 let CURRENT_CURSO = null;
-let state = {topics:{}, dayItems:{}, revisoes:{}, exams:{}, config:{examDate:'', startDate:''}, prioridades:{}, customCronograma:null, metas:{}};
+let state = {topics:{}, dayItems:{}, revisoes:{}, exams:{}, config:{examDate:'', startDate:'', metaQuestoesDia:30}, prioridades:{}, customCronograma:null, metas:{}, baterias:[]};
 
 /* ===== relógio flutuante: pomodoro / timer / cronômetro livre ===== */
 let timerMode = 'pomodoro';
@@ -1211,9 +1372,16 @@ function buildPersonalizedCronograma(){
     })
   }));
 }
+let CONFIG_EXTRA_RAW = {}; // preserva chaves de config_aluno.extra que este painel não conhece
+const META_QUESTOES_PADRAO = 30;
+function normalizarMetaQuestoes(v){
+  const n = Number(v);
+  return (Number.isInteger(n) && n>=1 && n<=500) ? n : null;
+}
 async function salvarConfigExtra(){
   if(!CURRENT_USER || !CURRENT_CURSO) return;
-  const extra = { prioridades: state.prioridades, personalizado: !!state.customCronograma };
+  const extra = { ...CONFIG_EXTRA_RAW, prioridades: state.prioridades, personalizado: !!state.customCronograma, meta_questoes_dia: state.config.metaQuestoesDia || META_QUESTOES_PADRAO };
+  CONFIG_EXTRA_RAW = extra;
   await sb.from('config_aluno').upsert({
     aluno_id: CURRENT_USER.id, curso_id: CURRENT_CURSO.id, extra
   }, { onConflict: 'aluno_id,curso_id' });
@@ -1235,6 +1403,25 @@ function restaurarCronogramaPadrao(){
   renderCronograma(document.getElementById('cronoSearch').value, cronoPendingOnly);
   renderHeader();
   document.getElementById('personalizeStatus').textContent = 'Cronograma restaurado para o padrão.';
+}
+function salvarMetaQuestoes(el){
+  const msg = document.getElementById('cfgMetaQuestoesMsg');
+  const raw = String(el.value).trim();
+  const n = raw==='' ? null : normalizarMetaQuestoes(raw);
+  if(n===null){
+    el.value = state.config.metaQuestoesDia || META_QUESTOES_PADRAO;
+    if(msg){ msg.style.color = 'var(--red)'; msg.textContent = 'Use um número inteiro de 1 a 500.'; }
+    return;
+  }
+  el.value = n;
+  if(n===state.config.metaQuestoesDia){ if(msg) msg.textContent=''; return; }
+  state.config.metaQuestoesDia = n;
+  salvarConfigExtra();
+  if(msg){ msg.style.color = 'var(--muted)'; msg.textContent = 'Meta salva.'; }
+}
+function renderMetaQuestoes(){
+  const el = document.getElementById('cfgMetaQuestoes');
+  if(el) el.value = state.config.metaQuestoesDia || META_QUESTOES_PADRAO;
 }
 function updatePrioridade(subjIdx, field, val){
   const p = prioridadeState(subjIdx);
@@ -1452,6 +1639,54 @@ function renderDashboard(){
       <div class="pct">${p}%</div>
     </div>`;
   }).join('');
+
+  renderRankingAssuntos();
+  renderQuestoesDia();
+}
+
+/* ===== ranking de assuntos (mais fracos / mais fortes) ===== */
+const RANK_MIN_FEITAS = 10;
+const rankExpandido = {fracos:false, fortes:false};
+function assuntosRanqueaveis(){
+  const lista = [];
+  DATA.disciplinas.forEach((s,si)=> s.topics.forEach((t,ti)=>{
+    const st = state.topics[si+'-'+ti];
+    if(!st) return;
+    const feitas = Number(st.feitas)||0, acertos = Number(st.acertos)||0;
+    if(feitas < RANK_MIN_FEITAS) return;
+    lista.push({si, ti, nome: t.text, disciplina: s.header.split(' - ')[1]||s.header, acertos, feitas, pct: pct(acertos, feitas)});
+  }));
+  return lista;
+}
+function rankRowHtml(a, pos){
+  return `<div class="bar-row rank-row">
+    <div class="pos">${pos}</div>
+    <div class="name">${escapeHtml(a.nome)}<span class="disc">${escapeHtml(a.disciplina)}</span></div>
+    <div class="qtd" title="acertos/feitas">${a.acertos}/${a.feitas}</div>
+    <span class="badge ${a.pct>=70?'good':'bad'}">${a.pct}%</span>
+  </div>`;
+}
+function renderRankingAssuntos(){
+  const elF = document.getElementById('rankFracos'), elS = document.getElementById('rankFortes');
+  if(!elF || !elS) return;
+  const base = assuntosRanqueaveis();
+  const fracos = base.slice().sort((a,b)=> a.pct-b.pct || b.feitas-a.feitas || a.si-b.si || a.ti-b.ti);
+  const fortes = base.slice().sort((a,b)=> b.pct-a.pct || b.feitas-a.feitas || a.si-b.si || a.ti-b.ti);
+  const vazio = `<div class="rank-vazio">Faça pelo menos ${RANK_MIN_FEITAS} questões em um assunto para aparecer aqui.</div>`;
+  [['fracos', fracos, elF], ['fortes', fortes, elS]].forEach(([k, lista, el])=>{
+    const n = rankExpandido[k] ? 10 : 5;
+    el.innerHTML = lista.length ? lista.slice(0,n).map((a,i)=> rankRowHtml(a, i+1)).join('') : vazio;
+    const btn = document.querySelector(`.rank-toggle[data-rank="${k}"]`);
+    if(btn){
+      btn.classList.toggle('hidden', lista.length<=5);
+      btn.textContent = rankExpandido[k] ? 'Ver 5' : 'Ver 10';
+      btn.setAttribute('aria-pressed', rankExpandido[k] ? 'true' : 'false');
+    }
+  });
+}
+function alternarRanking(k){
+  rankExpandido[k] = !rankExpandido[k];
+  renderRankingAssuntos();
 }
 
 function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -1722,13 +1957,18 @@ function updateTopic(key, subjIdx, field, val){
   if(bar) bar.style.width = stat.pct+'%';
   if(lbl) lbl.textContent = stat.pct+'% · '+DATA.disciplinas[subjIdx].topics.length+' tópicos';
   renderHeader();
+  renderRankingAssuntos();
   const ti = Number(key.split('-')[1]);
   const topico = DATA.disciplinas[subjIdx].topics[ti];
   if(topico && topico.id && CURRENT_USER){
-    sb.from('progresso_topicos').upsert({
-      aluno_id: CURRENT_USER.id, topico_id: topico.id, acertos: st.acertos, feitas: st.feitas
-    }, { onConflict: 'aluno_id,topico_id' }).then(({error})=>{ if(error) console.error('erro ao salvar tópico', error); });
+    upsertProgressoTopico(topico.id, st.acertos, st.feitas).then(({error})=>{ if(error) console.error('erro ao salvar tópico', error); });
   }
+}
+// caminho único de gravação de acertos/feitas de um tópico (usado por updateTopic e pelo registro de questões)
+function upsertProgressoTopico(topicoId, acertos, feitas){
+  return sb.from('progresso_topicos').upsert({
+    aluno_id: CURRENT_USER.id, topico_id: topicoId, acertos, feitas
+  }, { onConflict: 'aluno_id,topico_id' });
 }
 
 /* ===== SIMULADOS ===== */
@@ -1871,6 +2111,7 @@ document.getElementById('btnReset').addEventListener('click', async ()=>{
     sb.from('progresso_simulados').delete().eq('aluno_id', CURRENT_USER.id),
     sb.from('progresso_revisoes').delete().eq('aluno_id', CURRENT_USER.id),
     sb.from('metas_dia').delete().eq('aluno_id', CURRENT_USER.id),
+    BATERIAS_DISPONIVEL ? sb.from('baterias').delete().eq('aluno_id', CURRENT_USER.id) : Promise.resolve(),
   ]);
   location.reload();
 });
@@ -1883,7 +2124,7 @@ function showView(name){
   document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active', b.dataset.view===name));
   document.getElementById('pageTitle').textContent = titles[name];
   if(name==='dashboard') renderDashboard();
-  if(name==='cronograma'){ renderPrioridadesForm(); renderSimuladorHoras(); renderCronograma(document.getElementById('cronoSearch').value, cronoPendingOnly); }
+  if(name==='cronograma'){ renderPrioridadesForm(); renderSimuladorHoras(); renderMetaQuestoes(); renderCronograma(document.getElementById('cronoSearch').value, cronoPendingOnly); }
   if(name==='disciplinas') renderDisciplinas(document.getElementById('discSearch').value);
   if(name==='simulados') renderSimulados(document.getElementById('simSearch').value);
   if(name==='revisoes') renderRevisoes(document.getElementById('revSearch').value);
@@ -2096,7 +2337,8 @@ async function carregarCurso(curso){
   try{ localStorage.setItem(CURSO_LEMBRADO_KEY, curso.id); }catch(e){}
 
   DATA = {disciplinas:[], cronograma:[], simulados:[]};
-  state = {topics:{}, dayItems:{}, revisoes:{}, exams:{}, config:{examDate:'', startDate:''}, prioridades:{}, customCronograma:null, metas:{}};
+  state = {topics:{}, dayItems:{}, revisoes:{}, exams:{}, config:{examDate:'', startDate:'', metaQuestoesDia:30}, prioridades:{}, customCronograma:null, metas:{}, baterias:[]};
+  CONFIG_EXTRA_RAW = {};
   pauseTimer();
   timerPendingSeconds = 0;
   timerAlvoTipo = null;
@@ -2149,14 +2391,16 @@ async function carregarCurso(curso){
   const dayKeyById = {};
   DATA.cronograma.forEach(d=>{ if(d.id) dayKeyById[d.id] = d.day; });
 
-  const [pt, pi, ps, pr, cfg, md] = await Promise.all([
+  const [pt, pi, ps, pr, cfg, md, bats] = await Promise.all([
     sb.from('progresso_topicos').select('*').eq('aluno_id', CURRENT_USER.id),
     sb.from('progresso_itens').select('*').eq('aluno_id', CURRENT_USER.id),
     sb.from('progresso_simulados').select('*').eq('aluno_id', CURRENT_USER.id),
     sb.from('progresso_revisoes').select('*').eq('aluno_id', CURRENT_USER.id),
     sb.from('config_aluno').select('*').eq('aluno_id', CURRENT_USER.id).eq('curso_id', CURRENT_CURSO.id).maybeSingle(),
     sb.from('metas_dia').select('*').eq('aluno_id', CURRENT_USER.id),
+    carregarBaterias(),
   ]);
+  state.baterias = bats;
 
   (pt.data||[]).forEach(row=>{ const k = topicKeyById[row.topico_id]; if(k) state.topics[k] = {acertos:row.acertos||0, feitas:row.feitas||0}; });
   (pi.data||[]).forEach(row=>{ const k = itemKeyById[row.item_id]; if(k) state.dayItems[k] = !!row.concluido; });
@@ -2177,6 +2421,8 @@ async function carregarCurso(curso){
     state.config.startDate = cfg.data.data_inicio || '';
     state.config.examDate = cfg.data.data_prova || '';
     const extra = cfg.data.extra || {};
+    CONFIG_EXTRA_RAW = (extra && typeof extra==='object' && !Array.isArray(extra)) ? {...extra} : {};
+    state.config.metaQuestoesDia = normalizarMetaQuestoes(extra.meta_questoes_dia) || META_QUESTOES_PADRAO;
     state.prioridades = extra.prioridades || {};
     if(extra.personalizado){ state.customCronograma = buildPersonalizedCronograma(); }
   }
@@ -2191,6 +2437,354 @@ async function carregarCurso(curso){
   renderDashboard();
   await carregarSessoesEstudo();
 }
+
+/* ===== baterias de questões: registro + gráfico "Questões por dia" + blocos recolhíveis ===== */
+let BATERIAS_DISPONIVEL = true;   // vira false se a tabela baterias ainda não existir no banco
+const QDIA_DIAS = 14;
+let graficoQuestoesDia = null;
+function dataLocalIso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function hojeIso(){ return dataLocalIso(new Date()); }
+function diasQdia(){
+  // últimos 14 dias terminando hoje, sempre em data LOCAL (nunca new Date('AAAA-MM-DD'), que é UTC)
+  const h = new Date(), out = [];
+  for(let i=QDIA_DIAS-1; i>=0; i--) out.push(dataLocalIso(new Date(h.getFullYear(), h.getMonth(), h.getDate()-i)));
+  return out;
+}
+function erroTabelaInexistente(error){
+  if(!error) return false;
+  const code = String(error.code||'');
+  if(code==='42P01' || code==='PGRST205') return true;
+  const msg = String(error.message||'');
+  return /baterias/i.test(msg) && /(does not exist|could not find|schema cache)/i.test(msg);
+}
+async function carregarBaterias(){
+  BATERIAS_DISPONIVEL = true;
+  if(!CURRENT_USER || !CURRENT_CURSO) return [];
+  const dias = diasQdia();
+  try{
+    const { data, error } = await sb.from('baterias')
+      .select('id,topico_id,data,total,acertos')
+      .eq('aluno_id', CURRENT_USER.id).eq('curso_id', CURRENT_CURSO.id)
+      .gte('data', dias[0]).lte('data', dias[dias.length-1]);
+    if(error){
+      if(erroTabelaInexistente(error)) BATERIAS_DISPONIVEL = false;
+      else console.warn('baterias: não foi possível carregar agora', error);
+      return [];
+    }
+    return Array.isArray(data) ? data : [];
+  }catch(e){
+    console.warn('baterias: falha ao carregar', e);
+    return [];
+  }
+}
+function atualizarDisponibilidadeRegistro(){
+  document.querySelectorAll('.btn-registrar').forEach(b=>{
+    b.disabled = !BATERIAS_DISPONIVEL;
+    if(BATERIAS_DISPONIVEL) b.removeAttribute('title'); else b.title = 'O registro de questões ainda não está disponível';
+  });
+  const disc = document.getElementById('discRegistrar');
+  if(disc) disc.classList.toggle('hidden', !BATERIAS_DISPONIVEL);
+  const av = document.getElementById('qdiaIndisponivel');
+  if(av) av.classList.toggle('hidden', BATERIAS_DISPONIVEL);
+  const dica = document.getElementById('qdiaVazioDica');
+  if(dica) dica.classList.toggle('hidden', !BATERIAS_DISPONIVEL);
+}
+
+/* --- blocos recolhíveis (estado salvo no aparelho) --- */
+const BLOCOS_KEY = 'adlinks_blocos_abertos';
+function lerBlocosAbertos(){
+  try{ const o = JSON.parse(localStorage.getItem(BLOCOS_KEY)||'{}'); return (o && typeof o==='object' && !Array.isArray(o)) ? o : {}; }catch(e){ return {}; }
+}
+function aplicarEstadoBloco(nome, aberto){
+  const btn = document.querySelector(`.bloco-toggle[data-bloco="${nome}"]`);
+  if(!btn) return;
+  btn.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+  const corpo = document.getElementById(btn.getAttribute('aria-controls'));
+  if(corpo) corpo.hidden = !aberto;
+  const sub = btn.querySelector('.bloco-sub');
+  if(sub) sub.textContent = aberto ? 'toque para recolher' : 'toque para ver';
+}
+function alternarBloco(nome){
+  const btn = document.querySelector(`.bloco-toggle[data-bloco="${nome}"]`);
+  if(!btn) return;
+  const aberto = btn.getAttribute('aria-expanded')!=='true';
+  aplicarEstadoBloco(nome, aberto);
+  try{ const o = lerBlocosAbertos(); o[nome] = aberto; localStorage.setItem(BLOCOS_KEY, JSON.stringify(o)); }catch(e){}
+  if(nome==='qdia') renderQuestoesDia();
+}
+(function(){
+  const salvos = lerBlocosAbertos();
+  document.querySelectorAll('.bloco-toggle').forEach(b=>{
+    aplicarEstadoBloco(b.dataset.bloco, salvos[b.dataset.bloco]===true);
+    b.addEventListener('click', ()=> alternarBloco(b.dataset.bloco));
+  });
+})();
+
+/* --- gráfico questões por dia --- */
+function qdiaVisivel(){
+  const corpo = document.getElementById('blocoQdiaCorpo');
+  const view = document.getElementById('view-dashboard');
+  const app = document.getElementById('appRoot');
+  return !!(corpo && !corpo.hidden && view && view.classList.contains('active') && app && !app.classList.contains('hidden'));
+}
+function resolverCorVar(nome, reserva){
+  // resolve variáveis com color-mix() para rgb no momento do desenho
+  try{
+    const el = document.createElement('i');
+    el.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden;color:var('+nome+')';
+    document.body.appendChild(el);
+    let v = getComputedStyle(el).color;
+    el.remove();
+    const m = /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/.exec(v||'');
+    if(m) v = 'rgb('+[m[1],m[2],m[3]].map(x=>Math.round(parseFloat(x)*255)).join(', ')+')';
+    return v || reserva;
+  }catch(e){ return reserva; }
+}
+function dadosQuestoesDia(){
+  const dias = diasQdia();
+  const porDia = {};
+  dias.forEach(d=> porDia[d] = {total:0, acertos:0, registros:0});
+  (state.baterias||[]).forEach(b=>{
+    const k = String(b.data||'').slice(0,10);
+    if(porDia[k]){ porDia[k].total += Number(b.total)||0; porDia[k].acertos += Number(b.acertos)||0; porDia[k].registros++; }
+  });
+  return dias.map(d=>({iso:d, rotulo:d.slice(8,10)+'/'+d.slice(5,7), ...porDia[d]}));
+}
+function renderQuestoesDia(){
+  atualizarDisponibilidadeRegistro();
+  const conteudo = document.getElementById('qdiaConteudo');
+  const vazio = document.getElementById('qdiaVazio');
+  if(!conteudo || !vazio) return;
+  const meta = normalizarMetaQuestoes(state.config.metaQuestoesDia) || META_QUESTOES_PADRAO;
+  const leg = document.getElementById('qdiaMetaLeg');
+  if(leg) leg.textContent = `Meta diária (${meta})`;
+  const dados = dadosQuestoesDia();
+  const valores = dados.map(d=>d.total);
+  const temDados = dados.some(d=>d.registros>0);
+  conteudo.classList.toggle('hidden', !temDados);
+  vazio.classList.toggle('hidden', temDados);
+  const canvas = document.getElementById('graficoQuestoesDia');
+  if(temDados){
+    const total = valores.reduce((a,b)=>a+b,0);
+    const bateu = valores.filter(v=>v>=meta).length;
+    const resumo = `${total} questões em ${QDIA_DIAS} dias, média de ${Math.round(total/QDIA_DIAS)} por dia. Meta batida em ${bateu} de ${QDIA_DIAS} dias.`;
+    document.getElementById('qdiaResumo').textContent = resumo;
+    if(canvas) canvas.setAttribute('aria-label', 'Questões por dia nos últimos 14 dias. '+resumo);
+  }
+  if(graficoQuestoesDia){ graficoQuestoesDia.destroy(); graficoQuestoesDia = null; }
+  // só desenha quando o bloco está aberto e visível (Chart.js mede o tamanho na hora)
+  if(!temDados || !canvas || !qdiaVisivel() || typeof Chart==='undefined') return;
+
+  const cs = getComputedStyle(document.documentElement);
+  const cor = (n, r)=> (cs.getPropertyValue(n).trim() || r);
+  const C = { bateu: resolverCorVar('--qdia-bateu','#1A2F5A'), abaixo: resolverCorVar('--qdia-abaixo','#A7AEBD'),
+              meta: resolverCorVar('--qdia-meta','#F5C400'), ink: cor('--ink','#1B2436'), muted: cor('--muted','#6B7494'),
+              borda: cor('--border','#EEF0F7'), papel: cor('--paper','#FFFFFF') };
+  const mobile = window.matchMedia ? window.matchMedia('(max-width:640px)').matches : window.innerWidth<=640;
+  const ultimo = dados.length-1;
+  const pluginExtras = {
+    id:'qdiaExtras',
+    afterDatasetsDraw(chart){
+      const {ctx, chartArea, scales} = chart;
+      const ym = scales.y.getPixelForValue(meta);
+      ctx.save();
+      ctx.strokeStyle = C.meta; ctx.lineWidth = 2.5; ctx.setLineDash([7,5]);
+      ctx.beginPath(); ctx.moveTo(chartArea.left, ym); ctx.lineTo(chartArea.right, ym); ctx.stroke();
+      ctx.restore();
+      const fs = chart.width < 520 ? 10 : 11.5;
+      ctx.save();
+      ctx.font = `700 ${fs}px 'Plus Jakarta Sans', Arial, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      chart.getDatasetMeta(0).data.forEach((bar,i)=>{
+        const txt = String(valores[i]);
+        const yb = Math.min(bar.y, scales.y.getPixelForValue(0)) - 4;
+        const w = ctx.measureText(txt).width + 8, h = fs + 4;
+        ctx.fillStyle = C.papel; ctx.fillRect(bar.x - w/2, yb - h + 1, w, h);
+        ctx.fillStyle = C.ink; ctx.fillText(txt, bar.x, yb);
+      });
+      ctx.restore();
+    }
+  };
+  graficoQuestoesDia = new Chart(canvas.getContext('2d'), {
+    type:'bar',
+    data:{ labels: dados.map(d=>d.rotulo), datasets:[{ data: valores,
+      backgroundColor: valores.map(v=> v>=meta ? C.bateu : C.abaixo),
+      borderColor: C.bateu, borderWidth: valores.map(v=> v>=meta ? 0 : 1.5),
+      borderRadius:5, borderSkipped:false, maxBarThickness:42 }] },
+    options:{
+      responsive:true, maintainAspectRatio:false, animation:false,
+      layout:{ padding:{ top:20 } },
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{
+        title: items => items.length ? (items[0].dataIndex===ultimo ? 'Hoje, ' : '') + dados[items[0].dataIndex].rotulo : '',
+        label: c => { const d = dados[c.dataIndex]; return d.total ? `${d.total} questões, ${d.acertos} acertos` : 'Nenhum registro'; }
+      } } },
+      scales:{
+        x:{ grid:{display:false}, border:{color:C.borda},
+            ticks:{ color:C.muted, autoSkip:false, maxRotation:0, font:{size:11, weight:'600'},
+                    callback(v,i){ return (mobile && (ultimo-i)%2===1) ? '' : this.getLabelForValue(v); } } },
+        y:{ beginAtZero:true, suggestedMax: Math.max(meta, ...valores) + 5, grid:{color:C.borda}, border:{display:false},
+            ticks:{ color:C.muted, precision:0, maxTicksLimit:6, font:{size:11} } }
+      }
+    },
+    plugins:[pluginExtras]
+  });
+}
+let qdiaResizeT = null;
+window.addEventListener('resize', ()=>{
+  clearTimeout(qdiaResizeT);
+  qdiaResizeT = setTimeout(()=>{ if(qdiaVisivel()) renderQuestoesDia(); }, 200);
+});
+
+/* --- modal registrar questões --- */
+let REG_GATILHO = null, REG_SALVANDO = false;
+function regEl(id){ return document.getElementById(id); }
+function regErro(msg, campo){
+  regEl('regErro').textContent = msg || '';
+  ['regDisciplina','regAssunto','regData','regTotal','regAcertos'].forEach(id=> regEl(id).removeAttribute('aria-invalid'));
+  if(campo){ campo.setAttribute('aria-invalid','true'); campo.focus(); }
+  return null;
+}
+function popularAssuntosRegistro(){
+  const si = regEl('regDisciplina').value;
+  const sel = regEl('regAssunto');
+  if(si===''){ sel.innerHTML = '<option value="">Escolha a disciplina primeiro</option>'; sel.disabled = true; return; }
+  const s = DATA.disciplinas[Number(si)];
+  sel.disabled = false;
+  sel.innerHTML = '<option value="">Escolha o assunto</option>' + (s ? s.topics.map((t,ti)=>`<option value="${ti}">${escapeHtml(t.text)}</option>`).join('') : '');
+}
+function abrirRegistroQuestoes(gatilho){
+  if(!BATERIAS_DISPONIVEL){ mostrarAviso('O registro de questões ainda não está disponível. Volte em breve.'); return; }
+  REG_GATILHO = gatilho || document.activeElement;
+  const selD = regEl('regDisciplina');
+  selD.innerHTML = '<option value="">Escolha a disciplina</option>' + DATA.disciplinas.map((s,si)=> s.topics.length ? `<option value="${si}">${escapeHtml(s.header.split(' - ')[1]||s.header)}</option>` : '').join('');
+  popularAssuntosRegistro();
+  const hoje = hojeIso();
+  regEl('regData').value = hoje; regEl('regData').max = hoje;
+  regEl('regTotal').value = ''; regEl('regAcertos').value = '';
+  regErro('');
+  regEl('regSalvar').disabled = false; regEl('regSalvar').textContent = 'Salvar';
+  regEl('regModal').hidden = false;
+  selD.focus();
+}
+function fecharRegistroQuestoes(){
+  if(REG_SALVANDO) return;
+  const m = regEl('regModal');
+  if(m.hidden) return;
+  m.hidden = true;
+  if(REG_GATILHO && document.contains(REG_GATILHO) && typeof REG_GATILHO.focus==='function') REG_GATILHO.focus();
+  REG_GATILHO = null;
+}
+function validarRegistro(){
+  const si = regEl('regDisciplina').value, ti = regEl('regAssunto').value;
+  if(si==='') return regErro('Escolha a disciplina.', regEl('regDisciplina'));
+  if(ti==='') return regErro('Escolha o assunto.', regEl('regAssunto'));
+  const data = regEl('regData').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(data)) return regErro('Informe a data da bateria.', regEl('regData'));
+  if(data > hojeIso()) return regErro('A data não pode ser depois de hoje.', regEl('regData'));
+  const tRaw = String(regEl('regTotal').value).trim(), aRaw = String(regEl('regAcertos').value).trim();
+  const total = /^\d+$/.test(tRaw) ? Number(tRaw) : NaN;
+  if(!Number.isInteger(total) || total<1 || total>1000) return regErro('Questões feitas: use um número inteiro de 1 a 1000.', regEl('regTotal'));
+  const acertos = /^\d+$/.test(aRaw) ? Number(aRaw) : NaN;
+  if(!Number.isInteger(acertos) || acertos<0) return regErro('Acertos: use um número inteiro, de 0 para cima.', regEl('regAcertos'));
+  if(acertos > total) return regErro('Os acertos não podem passar do total de questões feitas.', regEl('regAcertos'));
+  regErro('');
+  return {si:Number(si), ti:Number(ti), data, total, acertos};
+}
+async function salvarRegistroQuestoes(ev){
+  if(ev) ev.preventDefault();
+  if(REG_SALVANDO) return;
+  const v = validarRegistro();
+  if(!v) return;
+  const disc = DATA.disciplinas[v.si];
+  const topico = disc && disc.topics[v.ti];
+  if(!topico || !topico.id || !CURRENT_USER || !CURRENT_CURSO){ regErro('Não deu para identificar o assunto. Recarregue a página e tente de novo.'); return; }
+  const btn = regEl('regSalvar');
+  REG_SALVANDO = true; btn.disabled = true; btn.textContent = 'Salvando...';
+  let resultado = null;
+  try{
+    let resIns;
+    try{
+      resIns = await sb.from('baterias').insert({
+        aluno_id: CURRENT_USER.id, curso_id: CURRENT_CURSO.id, topico_id: topico.id,
+        data: v.data, total: v.total, acertos: v.acertos
+      }).select('id').single();
+    }catch(e){ resIns = {error:e}; }
+    if(!resIns || resIns.error){
+      const err = resIns ? resIns.error : null;
+      console.warn('baterias: não foi possível registrar', err);
+      if(erroTabelaInexistente(err)){
+        BATERIAS_DISPONIVEL = false; atualizarDisponibilidadeRegistro();
+        resultado = {erro:'O registro de questões ainda não está disponível. Nada foi alterado. Tente de novo mais tarde.'};
+      } else {
+        resultado = {erro:'Não foi possível salvar agora. Confira sua internet e tente de novo. Nada foi alterado.'};
+      }
+      return;
+    }
+    state.baterias.push({id: resIns.data && resIns.data.id || null, topico_id: topico.id, data: v.data, total: v.total, acertos: v.acertos});
+    const key = v.si+'-'+v.ti;
+    const st = topicState(key);
+    const novoAcertos = (Number(st.acertos)||0) + v.acertos;
+    const novoFeitas = (Number(st.feitas)||0) + v.total;
+    let resUp;
+    try{ resUp = await upsertProgressoTopico(topico.id, novoAcertos, novoFeitas); }catch(e){ resUp = {error:e}; }
+    if(!resUp || resUp.error){
+      console.warn('progresso_topicos: bateria registrada, mas a soma falhou', resUp && resUp.error);
+      resultado = {alerta:`Suas ${v.total} questões foram registradas e já aparecem no gráfico, mas não conseguimos somar no desempenho de "${topico.text}". Na aba Disciplinas, some ${v.acertos} acertos e ${v.total} feitas nesse assunto.`};
+      return;
+    }
+    st.acertos = novoAcertos; st.feitas = novoFeitas;
+    resultado = {ok:`Pronto! ${v.total} questões registradas (${v.acertos} acertos) em ${topico.text}.`};
+  } finally {
+    REG_SALVANDO = false; btn.disabled = false; btn.textContent = 'Salvar';
+    if(resultado && resultado.erro){ regErro(resultado.erro); }
+    else if(resultado){
+      fecharRegistroQuestoes();
+      atualizarTelasAposRegistro();
+      mostrarAviso(resultado.ok || resultado.alerta, !!resultado.alerta);
+    }
+  }
+}
+function atualizarTelasAposRegistro(){
+  renderHeader();
+  const ativa = document.querySelector('.view.active');
+  const id = ativa ? ativa.id : '';
+  if(id==='view-dashboard') renderDashboard();
+  else { renderRankingAssuntos(); renderQuestoesDia(); }
+  if(id==='view-disciplinas'){
+    const abertos = [...document.querySelectorAll('#discList .accordion.open')].map(a=>a.dataset.subj);
+    renderDisciplinas(document.getElementById('discSearch').value);
+    abertos.forEach(si=>{ const a = document.querySelector(`#discList .accordion[data-subj="${si}"]`); if(a) a.classList.add('open'); });
+  }
+}
+regEl('regForm').addEventListener('submit', salvarRegistroQuestoes);
+regEl('regDisciplina').addEventListener('change', popularAssuntosRegistro);
+regEl('regModal').addEventListener('mousedown', e=>{ if(e.target===e.currentTarget) fecharRegistroQuestoes(); });
+document.addEventListener('keydown', e=>{
+  const m = regEl('regModal');
+  if(m.hidden) return;
+  if(e.key==='Escape'){ e.preventDefault(); fecharRegistroQuestoes(); return; }
+  if(e.key==='Tab'){
+    const foc = [...m.querySelectorAll('button, select, input')].filter(x=>!x.disabled && x.offsetParent!==null);
+    if(!foc.length) return;
+    const pri = foc[0], ult = foc[foc.length-1];
+    if(e.shiftKey && document.activeElement===pri){ e.preventDefault(); ult.focus(); }
+    else if(!e.shiftKey && document.activeElement===ult){ e.preventDefault(); pri.focus(); }
+    else if(!m.contains(document.activeElement)){ e.preventDefault(); pri.focus(); }
+  }
+});
+
+/* --- aviso rápido --- */
+let AVISO_T = null;
+function mostrarAviso(txt, alerta){
+  const el = regEl('avisoToast');
+  clearTimeout(AVISO_T);
+  el.classList.toggle('alerta', !!alerta);
+  el.setAttribute('role', alerta ? 'alert' : 'status');
+  regEl('avisoToastTxt').textContent = txt;
+  el.hidden = false;
+  if(!alerta) AVISO_T = setTimeout(fecharAviso, 5000);
+}
+function fecharAviso(){ regEl('avisoToast').hidden = true; }
 
 /* ===== modo noturno: botão, preferência salva e sistema ===== */
 const TEMA_KEY = 'adlinks_tema';
@@ -2212,6 +2806,7 @@ function aplicarTema(tema){
   atualizarBotaoTema();
   try{
     if(graficoTempoEstudo) renderTempoEstudo(tempoEstudoPeriodoAtual);
+    if(typeof renderQuestoesDia==='function' && qdiaVisivel()) renderQuestoesDia();
     const simLista = document.getElementById('simuladorLista');
     if(simLista && simLista.innerHTML.trim() && typeof renderSimuladorHoras==='function') renderSimuladorHoras();
   }catch(e){ console.warn('tema: não foi possível redesenhar o gráfico', e); }
