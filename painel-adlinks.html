@@ -568,6 +568,79 @@
   :root[data-tema="escuro"] .notas-sel,
   :root[data-tema="escuro"] .nota-titulo,
   :root[data-tema="escuro"] .nota-texto{background:var(--campo); color:var(--ink); border-color:#34415F;}
+  /* ===== Anotações: editor com formatação + sumário de caderno ===== */
+  :root{ --grifo-bg:#FFEB8A; --grifo-txt:inherit; --folha:#FFFDF5; --folha-linha:rgba(26,47,90,.085); --folha-margem:rgba(245,196,0,.6); --guia:#AEB5CB; }
+  :root[data-tema="escuro"]{ --grifo-bg:#5C4A0B; --grifo-txt:#FFF3C4; --folha:#18223A; --folha-linha:rgba(255,255,255,.06); --folha-margem:rgba(245,196,0,.38); --guia:#55617E; }
+  .notas-modo{display:inline-flex; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:var(--paper);}
+  .notas-modo button{border:0; background:transparent; color:var(--muted); font:inherit; font-size:13.5px; font-weight:700; padding:9px 14px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;}
+  .notas-modo button[aria-pressed="true"]{background:var(--navy); color:#fff;}
+  .notas-modo button:focus-visible{outline:2px solid var(--gold); outline-offset:-2px;}
+  .nota-tb{display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding:6px; border:1px solid var(--border); border-radius:10px; background:var(--cream);}
+  .nota-tb button{min-width:36px; height:36px; padding:0 10px; border:1px solid transparent; border-radius:8px; background:transparent; color:var(--ink); font:inherit; font-size:15px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;}
+  .nota-tb button:hover{background:var(--paper); border-color:var(--border);}
+  .nota-tb button[aria-pressed="true"]{background:var(--navy); color:#fff; border-color:var(--navy);}
+  .nota-tb button:focus-visible{outline:2px solid var(--gold); outline-offset:1px;}
+  .nota-tb .tb-b{font-weight:800;} .nota-tb .tb-i{font-style:italic; font-family:Georgia,serif;} .nota-tb .tb-u{text-decoration:underline;}
+  .nota-tb .tb-g .sw{display:inline-block; width:16px; height:16px; border-radius:4px; background:var(--grifo-bg); border:1px solid rgba(0,0,0,.12);}
+  .nota-tb .tb-g .lbl{font-size:13px; font-weight:700;}
+  :root[data-tema="escuro"] .nota-tb .tb-g .sw{border-color:rgba(255,255,255,.4);}
+  .nota-tb .tb-sep{width:1px; height:22px; background:var(--border); margin:0 2px;}
+  .nota-tb .tb-dica{margin-left:auto; font-size:11.5px; color:var(--muted); padding-right:4px;}
+  .nota-texto[contenteditable]{min-height:340px; overflow-wrap:anywhere; cursor:text; white-space:pre-wrap;}
+  .nota-texto[contenteditable]:empty::before{content:attr(data-placeholder); color:var(--muted); pointer-events:none;}
+  .nota-texto p,.nota-leitura p{margin:0 0 .6em;}
+  .nota-texto ul,.nota-texto ol,.nota-leitura ul,.nota-leitura ol{margin:.2em 0 .6em; padding-left:1.4em;}
+  .nota-texto mark,.nota-leitura mark{background:var(--grifo-bg); color:var(--grifo-txt); padding:0 .12em; border-radius:3px; -webkit-box-decoration-break:clone; box-decoration-break:clone;}
+  /* sumário (folha de caderno) */
+  .sumario-folha{position:relative; background-color:var(--folha); border:1px solid var(--border); border-radius:12px; padding:26px 26px 30px 72px; box-shadow:var(--shadow);
+    background-image:
+      linear-gradient(90deg, transparent 56px, var(--folha-margem) 56px, var(--folha-margem) 58px, transparent 58px),
+      radial-gradient(circle at 22px 50%, var(--cream) 0 6px, var(--border) 6.5px, transparent 7.5px),
+      repeating-linear-gradient(to bottom, transparent 0 31px, var(--folha-linha) 31px 32px);
+    background-size:100% 100%, 44px 64px, 100% 32px; background-repeat:no-repeat, repeat-y, repeat; background-position:0 0, 0 16px, 0 0;}
+  .sumario-cab{display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+  .sumario-cab h2{margin:0; font-size:26px; line-height:40px; color:var(--navy-deeper);}
+  .sumario-cab h2::after{content:""; display:block; width:56px; height:4px; border-radius:2px; background:var(--gold); margin-top:-2px;}
+  .sumario-kicker{display:block; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:700; line-height:16px;}
+  .sumario-meta{font-size:12.5px; color:var(--muted); font-weight:600;}
+  .sum-caps,.sum-itens{list-style:none; margin:0; padding:0;}
+  .sum-cap{margin-top:14px;}
+  .sum-linha{display:flex; align-items:baseline; gap:8px; width:100%; line-height:32px; min-height:32px;}
+  .sum-cap-tit{font-family:'Outfit',Arial,sans-serif; font-weight:700; font-size:16.5px; color:var(--navy-deeper);}
+  .sum-cap-tit .sum-num{color:var(--navy); min-width:1.7em;}
+  :root[data-tema="escuro"] .sum-cap-tit .sum-num{color:#F5D36B;}
+  .sum-nome{flex:0 1 auto; min-width:0; overflow-wrap:anywhere; text-align:left; line-height:1.4; padding:5px 0;}
+  .sum-guia{flex:1 1 24px; min-width:24px; border-bottom:2px dotted var(--guia); transform:translateY(-6px);}
+  .sum-ind{flex:none; font-size:12.5px; font-weight:700; color:var(--muted); font-variant-numeric:tabular-nums;}
+  .sum-item-btn{border:0; background:transparent; color:var(--ink); font:inherit; font-size:14.5px; padding:0 4px 0 0; cursor:pointer; border-radius:6px;}
+  .sum-item-btn .sum-num{color:var(--muted); font-size:12.5px; font-weight:700; min-width:2.6em; text-align:left; padding-left:1.1em; font-variant-numeric:tabular-nums;}
+  .sum-item-btn:hover .sum-nome{color:var(--navy); text-decoration:underline; text-decoration-color:var(--gold); text-underline-offset:3px;}
+  :root[data-tema="escuro"] .sum-item-btn:hover .sum-nome{color:var(--link-claro);}
+  .sum-item-btn:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+  .sum-chev{flex:none; width:16px; height:16px; align-self:center; color:var(--muted); transition:transform .15s;}
+  .sum-chev svg{display:block; width:16px; height:16px;}
+  .sum-item-btn[aria-expanded="true"] .sum-chev{transform:rotate(90deg);}
+  .sum-item-btn[aria-expanded="true"] .sum-nome{font-weight:700; color:var(--navy-deeper);}
+  .sum-sem-tit{font-style:italic; color:var(--muted);}
+  .sum-leitura{margin:4px 0 12px 1.1em; padding:12px 16px; border-left:3px solid var(--gold); background:color-mix(in srgb, var(--paper) 70%, transparent); border-radius:0 8px 8px 0;}
+  .nota-leitura{font-size:14.5px; line-height:1.7; color:var(--ink); overflow-wrap:anywhere;}
+  .nota-leitura:empty::before{content:"Página em branco."; color:var(--muted); font-style:italic;}
+  .sum-acoes{display:flex; justify-content:flex-end; margin-top:10px;}
+  .sum-acoes .btn{padding:7px 12px; font-size:12.5px;}
+  @media(max-width:640px){
+    .notas-modo{width:100%;} .notas-modo button{flex:1; justify-content:center;}
+    .nota-tb button{min-width:42px; height:42px;} .nota-tb .tb-dica{display:none;}
+    .nota-texto[contenteditable]{min-height:260px;}
+    .sumario-folha{padding:18px 14px 22px 46px; background-size:100% 100%, 30px 64px, 100% 32px;
+      background-image:linear-gradient(90deg, transparent 34px, var(--folha-margem) 34px, var(--folha-margem) 36px, transparent 36px),
+        radial-gradient(circle at 15px 50%, var(--cream) 0 4.5px, var(--border) 5px, transparent 6px),
+        repeating-linear-gradient(to bottom, transparent 0 31px, var(--folha-linha) 31px 32px);}
+    .sumario-cab h2{font-size:22px;}
+    .sum-cap-tit{font-size:15px;} .sum-item-btn{font-size:14px;}
+    .sum-item-btn .sum-num{padding-left:.4em; min-width:2.4em;}
+    .sum-leitura{margin-left:0; padding:10px 12px;}
+  }
+  #notaArea.modo-sumario{padding:0; background:transparent; border:0; box-shadow:none; overflow:visible;}
 </style>
 </head>
 <body>
@@ -851,8 +924,12 @@
       <!-- ANOTAÇÕES -->
       <section class="view" id="view-anotacoes">
         <div class="notas-top">
+          <div class="notas-modo" id="notaModo" role="group" aria-label="Modo de visualização das anotações">
+            <button type="button" data-modo="sumario" aria-pressed="true"><span aria-hidden="true">☰</span> Sumário</button>
+            <button type="button" data-modo="editar" aria-pressed="false"><span aria-hidden="true">✎</span> Editar</button>
+          </div>
           <select class="notas-sel" id="notaFiltro" aria-label="Filtrar por disciplina"></select>
-          <input class="search-input" id="notaBusca" placeholder="Buscar nas anotações...">
+          <input class="search-input" id="notaBusca" placeholder="Buscar nas anotações..." aria-label="Buscar nas anotações">
           <button class="btn gold" id="notaNova">+ Nova página</button>
         </div>
         <div class="card" id="notaArea"></div>
@@ -2129,6 +2206,7 @@ function showView(name){
   if(name==='simulados') renderSimulados(document.getElementById('simSearch').value);
   if(name==='revisoes') renderRevisoes(document.getElementById('revSearch').value);
   if(name==='anotacoes') abrirAnotacoes();
+  else if(NOTA_SUJA) salvarAgora(); // saiu das anotações com texto pendente: salva já
   if(name==='config') renderConfig();
   document.getElementById('sidebar').classList.remove('open');
   window.scrollTo(0,0);
@@ -2136,13 +2214,70 @@ function showView(name){
 
 /* ===== Anotações (caderno do aluno) ===== */
 let NOTAS = null, NOTA_IDX = 0, NOTA_TIMER = null, NOTA_SUJA = false;
+let NOTA_MODO = (function(){ try{ return localStorage.getItem('adlinks_notas_modo')==='editar' ? 'editar' : 'sumario'; }catch(e){ return 'sumario'; } })();
+const NOTA_ABERTAS = new Set();
+/* --- HTML simples e seguro: só b/strong, i/em, u, mark, br, p, div, ul, ol, li; sem atributos --- */
+const NOTA_TAGS_OK = new Set(['b','strong','i','em','u','mark','br','p','div','ul','ol','li']);
+const NOTA_TAGS_FORA = new Set(['script','style','template','iframe','frame','frameset','object','embed','noscript','noembed','noframes','svg','math','head','title','meta','link','base','textarea','select','option','input','button','form','canvas','video','audio','source','track','picture','xmp','plaintext','applet']);
+function sanitizarNotaHtml(html){
+  if(!html) return '';
+  const doc = new DOMParser().parseFromString('<!doctype html><body>'+String(html)+'</body>', 'text/html'); // documento inerte: nada executa nem carrega
+  const sai = (no, prof)=>{
+    let s = '';
+    for(const c of no.childNodes){
+      if(c.nodeType===3){ s += escapeHtml(c.nodeValue); continue; }
+      if(c.nodeType!==1) continue;
+      const tag = c.nodeName.toLowerCase();
+      if(NOTA_TAGS_FORA.has(tag)) continue;
+      if(prof>40){ s += escapeHtml(c.textContent||''); continue; }
+      if(tag==='br'){ s += '<br>'; continue; }
+      const dentro = sai(c, prof+1);
+      if(NOTA_TAGS_OK.has(tag)) s += '<'+tag+'>'+dentro+'</'+tag+'>';
+      else s += dentro; // span, a, font, img... somem, fica só o texto
+    }
+    return s;
+  };
+  return sai(doc.body, 0);
+}
+function notaEhHtml(t){ return /<\/?(b|strong|i|em|u|mark|br|p|div|ul|ol|li)\s*\/?>/i.test(t||''); }
+// texto salvo -> HTML seguro para exibir (anotações antigas em texto puro: escapa e preserva as quebras de linha)
+function notaParaHtml(t){
+  t = t||'';
+  if(!notaEhHtml(t)) return escapeHtml(t).replace(/\r\n?/g,'\n').replace(/\n/g,'<br>');
+  return sanitizarNotaHtml(t);
+}
+// HTML -> texto puro respeitando as linhas do editor (div/p = linha, br = quebra)
+function notaBlocosParaTexto(raiz){
+  let out = '';
+  const walk = no=>{ for(const c of no.childNodes){
+    if(c.nodeType===3){ out += c.nodeValue; continue; }
+    if(c.nodeType!==1) continue;
+    const tag = c.nodeName;
+    if(tag==='BR'){ out += '\n'; continue; }
+    if(/^(DIV|P|LI|UL|OL)$/.test(tag)){ if(out && !out.endsWith('\n')) out += '\n'; walk(c); if(out && !out.endsWith('\n')) out += '\n'; }
+    else walk(c);
+  } };
+  walk(raiz);
+  return out.replace(/\n$/,'');
+}
+function notaHtmlParaTexto(h){ return notaBlocosParaTexto(new DOMParser().parseFromString('<!doctype html><body>'+sanitizarNotaHtml(h)+'</body>', 'text/html').body); }
+function notaParaTexto(t){ return notaEhHtml(t) ? notaHtmlParaTexto(t) : (t||''); }
+// conteúdo do editor -> valor salvo (HTML sanitizado; sem formatação nenhuma vira texto puro, como as anotações antigas)
+function notaDoEditor(ed){
+  let h = sanitizarNotaHtml(ed.innerHTML), ant;
+  do{ ant = h; h = h.replace(/<(b|strong|i|em|u|mark)><\/\1>/g, ''); }while(h!==ant);
+  if(/<(b|strong|i|em|u|mark|ul|ol|li)>/.test(h)) return h;
+  const txt = notaHtmlParaTexto(h);
+  if(notaEhHtml(txt)) return '<div>'+escapeHtml(txt).replace(/\n/g,'<br>')+'</div>'; // texto com "<b>" digitado: guarda como HTML escapado para não virar tag
+  return txt;
+}
 function notasFiltradas(){
   const f = document.getElementById('notaFiltro').value;
   const q = (document.getElementById('notaBusca').value||'').trim().toLowerCase();
   return (NOTAS||[]).filter(n=>{
     if(f==='__geral' && n.disciplina) return false;
     if(f && f!=='__geral' && n.disciplina!==f) return false;
-    if(q && !((n.titulo||'')+' '+(n.texto||'')).toLowerCase().includes(q)) return false;
+    if(q && !((n.titulo||'')+' '+notaParaTexto(n.texto)).toLowerCase().includes(q)) return false;
     return true;
   });
 }
@@ -2155,6 +2290,7 @@ async function abrirAnotacoes(){
   const atual = fs.value;
   fs.innerHTML = '<option value="">Todas as páginas</option><option value="__geral">Só Geral</option>' + (DATA.disciplinas||[]).map(d=>`<option value="${escapeHtml(d.header)}">${escapeHtml(d.header)}</option>`).join('');
   fs.value = atual;
+  atualizarModoBtns();
   if(NOTAS===null){
     document.getElementById('notaArea').innerHTML = '<div class="nota-vazia">Carregando suas anotações...</div>';
     const { data, error } = await sb.from('anotacoes').select('id,disciplina,titulo,texto,criado_em,atualizado_em')
@@ -2164,26 +2300,49 @@ async function abrirAnotacoes(){
   }
   renderNota();
 }
+function atualizarModoBtns(){
+  document.querySelectorAll('#notaModo button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.modo===NOTA_MODO)));
+}
+async function mudarModoNota(modo){
+  if(modo===NOTA_MODO) return;
+  await salvarAgora();
+  NOTA_MODO = modo; try{ localStorage.setItem('adlinks_notas_modo', modo); }catch(e){}
+  atualizarModoBtns();
+  if(NOTAS!==null) renderNota();
+}
 function renderNota(){
   const area = document.getElementById('notaArea');
+  area.classList.toggle('modo-sumario', NOTA_MODO==='sumario');
   const lista = notasFiltradas();
   if(!lista.length){
+    area.classList.remove('modo-sumario');
     const filtrando = document.getElementById('notaFiltro').value || document.getElementById('notaBusca').value;
     area.innerHTML = filtrando
       ? '<div class="nota-vazia"><strong>Nenhuma página encontrada</strong>Tente outro filtro ou outra busca.</div>'
       : '<div class="nota-vazia"><strong>Seu caderno ainda está em branco</strong>Clique em "+ Nova página" para anotar o que errou, o que precisa revisar ou um resumo. Você organiza do seu jeito.</div>';
     return;
   }
+  if(NOTA_MODO==='sumario') return renderSumario(area, lista);
   if(NOTA_IDX>=lista.length) NOTA_IDX = lista.length-1;
   if(NOTA_IDX<0) NOTA_IDX = 0;
   const n = lista[NOTA_IDX];
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform||'');
+  const k = mac ? '⌘' : 'Ctrl+';
   area.innerHTML = `
     <div class="nota-card">
       <div class="nota-head">
         <input class="nota-titulo" id="notaTitulo" placeholder="Título da página" value="${escapeHtml(n.titulo||'')}">
         <select class="notas-sel" id="notaDisc" aria-label="Disciplina">${opcoesDisciplinas(n.disciplina)}</select>
       </div>
-      <textarea class="nota-texto" id="notaTexto" placeholder="Escreva aqui os pontos que errou, o que precisa revisar, seus resumos...">${escapeHtml(n.texto||'')}</textarea>
+      <div class="nota-tb" id="notaTb" role="toolbar" aria-label="Formatação do texto" aria-controls="notaTexto">
+        <button type="button" class="tb-b" data-fmt="bold" aria-label="Negrito" aria-pressed="false" title="Negrito (${k}B)">B</button>
+        <button type="button" class="tb-i" data-fmt="italic" aria-label="Itálico" aria-pressed="false" title="Itálico (${k}I)">I</button>
+        <button type="button" class="tb-u" data-fmt="underline" aria-label="Sublinhado" aria-pressed="false" title="Sublinhado (${k}U)">U</button>
+        <span class="tb-sep" aria-hidden="true"></span>
+        <button type="button" class="tb-g" data-fmt="grifo" aria-label="Grifo (marca-texto)" aria-pressed="false" title="Grifar com marca-texto (${k}${mac?'⇧':'Shift+'}H)"><span class="sw" aria-hidden="true"></span><span class="lbl" aria-hidden="true">Grifo</span></button>
+        <span class="tb-dica" aria-hidden="true">Selecione o texto e escolha a formatação</span>
+      </div>
+      <div class="nota-texto" id="notaTexto" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto da anotação" spellcheck="true" data-placeholder="Escreva aqui os pontos que errou, o que precisa revisar, seus resumos..."></div>
       <div class="nota-nav">
         <button class="btn ghost" id="notaAnt" ${NOTA_IDX===0?'disabled':''}>‹ Anterior</button>
         <span class="pag">Página ${NOTA_IDX+1} de ${lista.length}</span>
@@ -2194,13 +2353,140 @@ function renderNota(){
         <button class="btn danger" id="notaExcluir">Excluir página</button>
       </div>
     </div>`;
-  const marcar = ()=>{ n.titulo=document.getElementById('notaTitulo').value; n.texto=document.getElementById('notaTexto').value; n.disciplina=document.getElementById('notaDisc').value||null; agendarSalvar(n); };
+  const ed = document.getElementById('notaTexto');
+  ed.innerHTML = notaParaHtml(n.texto);
+  const marcar = ()=>{ n.titulo=document.getElementById('notaTitulo').value; n.texto=notaDoEditor(ed); n.disciplina=document.getElementById('notaDisc').value||null; agendarSalvar(n); };
   document.getElementById('notaTitulo').addEventListener('input', marcar);
-  document.getElementById('notaTexto').addEventListener('input', marcar);
+  ed.addEventListener('input', ()=>{ if(!ed.textContent && !ed.querySelector('li')) ed.innerHTML=''; marcar(); estadoTbNota(); });
+  ligarEditorNota(ed, marcar);
   document.getElementById('notaDisc').addEventListener('change', marcar);
   document.getElementById('notaAnt').addEventListener('click', async ()=>{ await salvarAgora(); NOTA_IDX--; renderNota(); });
   document.getElementById('notaProx').addEventListener('click', async ()=>{ await salvarAgora(); NOTA_IDX++; renderNota(); });
   document.getElementById('notaExcluir').addEventListener('click', ()=>confirmarExcluir(n));
+}
+/* --- editor: barra, atalhos, grifo, colar --- */
+function selNoEditorNota(){
+  const ed = document.getElementById('notaTexto'); const s = window.getSelection();
+  if(!ed || !s || !s.rangeCount) return null;
+  const r = s.getRangeAt(0);
+  return ed.contains(r.commonAncestorContainer) ? r : null;
+}
+function markDe(no, ed){ while(no && no!==ed){ if(no.nodeType===1 && no.nodeName==='MARK') return no; no = no.parentNode; } return null; }
+function aplicarGrifoNota(){
+  const ed = document.getElementById('notaTexto'); const r = selNoEditorNota();
+  if(!r) return;
+  const sel = window.getSelection();
+  const m = markDe(r.commonAncestorContainer, ed);
+  if(m){ // já grifado: tira o grifo do trecho (ou do grifo inteiro, se não houver seleção)
+    if(r.collapsed){ m.replaceWith(...m.childNodes); ed.normalize(); return; }
+    const meio = r.extractContents(); meio.querySelectorAll('mark').forEach(x=>x.replaceWith(...x.childNodes));
+    const depois = document.createRange(); depois.setStart(r.endContainer, r.endOffset); depois.setEnd(m, m.childNodes.length);
+    const fim = depois.extractContents();
+    const ref = m.nextSibling; const pai = m.parentNode;
+    const nodes = [...meio.childNodes];
+    pai.insertBefore(meio, ref);
+    if(fim.textContent){ const m2 = document.createElement('mark'); m2.append(fim); pai.insertBefore(m2, ref); }
+    if(!m.textContent) m.remove();
+    if(nodes.length){ const nr = document.createRange(); nr.setStartBefore(nodes[0]); nr.setEndAfter(nodes[nodes.length-1]); sel.removeAllRanges(); sel.addRange(nr); }
+    return;
+  }
+  if(r.collapsed) return;
+  const frag = r.extractContents();
+  frag.querySelectorAll('mark').forEach(x=>x.replaceWith(...x.childNodes));
+  // não embrulha blocos inteiros num mark: grifa o texto de cada bloco
+  const blocos = [...frag.childNodes].some(c=>c.nodeType===1 && /^(DIV|P|UL|OL|LI)$/.test(c.nodeName));
+  let alvo;
+  if(!blocos){ alvo = document.createElement('mark'); alvo.append(frag); r.insertNode(alvo); }
+  else {
+    const w = document.createTreeWalker(frag, NodeFilter.SHOW_TEXT); const ts=[]; while(w.nextNode()) ts.push(w.currentNode);
+    ts.forEach(t=>{ if(t.nodeValue.trim()){ const mk=document.createElement('mark'); t.replaceWith(mk); mk.append(t); } });
+    alvo = frag.firstChild; const ult = frag.lastChild; r.insertNode(frag);
+    const nr = document.createRange(); nr.setStartBefore(alvo); nr.setEndAfter(ult); sel.removeAllRanges(); sel.addRange(nr); ed.normalize(); return;
+  }
+  const nr = document.createRange(); nr.selectNodeContents(alvo); sel.removeAllRanges(); sel.addRange(nr);
+}
+function formatarNota(fmt){
+  const ed = document.getElementById('notaTexto'); if(!ed) return;
+  if(!selNoEditorNota()) ed.focus();
+  if(fmt==='grifo') aplicarGrifoNota();
+  else { try{ document.execCommand('styleWithCSS', false, false); }catch(e){} document.execCommand(fmt, false, null); }
+  ed.dispatchEvent(new Event('input', {bubbles:true}));
+}
+function estadoTbNota(){
+  const tb = document.getElementById('notaTb'); if(!tb) return;
+  const r = selNoEditorNota();
+  tb.querySelectorAll('button[data-fmt]').forEach(b=>{
+    let on = false;
+    if(r){ if(b.dataset.fmt==='grifo') on = !!markDe(r.commonAncestorContainer, document.getElementById('notaTexto'));
+           else { try{ on = document.queryCommandState(b.dataset.fmt); }catch(e){} } }
+    b.setAttribute('aria-pressed', String(on));
+  });
+}
+function inserirTextoPuroNota(txt){
+  txt = String(txt||'').replace(/\r\n?/g,'\n');
+  if(!document.execCommand('insertText', false, txt)){
+    const r = selNoEditorNota(); if(!r) return;
+    r.deleteContents(); const t = document.createTextNode(txt); r.insertNode(t); r.setStartAfter(t); r.collapse(true);
+  }
+}
+function ligarEditorNota(ed){
+  const tb = document.getElementById('notaTb');
+  tb.addEventListener('mousedown', e=>{ if(e.target.closest('button')) e.preventDefault(); }); // não perde a seleção
+  tb.addEventListener('click', e=>{ const b = e.target.closest('button[data-fmt]'); if(b){ formatarNota(b.dataset.fmt); estadoTbNota(); } });
+  ed.addEventListener('keydown', e=>{
+    if(!(e.ctrlKey||e.metaKey) || e.altKey) return;
+    const k = (e.key||'').toLowerCase();
+    let fmt = null;
+    if(!e.shiftKey && k==='b') fmt='bold'; else if(!e.shiftKey && k==='i') fmt='italic'; else if(!e.shiftKey && k==='u') fmt='underline'; else if(e.shiftKey && k==='h') fmt='grifo';
+    if(fmt){ e.preventDefault(); formatarNota(fmt); estadoTbNota(); }
+  });
+  ed.addEventListener('paste', e=>{ e.preventDefault(); inserirTextoPuroNota((e.clipboardData||window.clipboardData).getData('text/plain')); });
+  ed.addEventListener('drop', e=>{ e.preventDefault(); const t = e.dataTransfer && e.dataTransfer.getData('text/plain'); if(t){ ed.focus(); inserirTextoPuroNota(t); } });
+  ['keyup','mouseup','focus'].forEach(ev=>ed.addEventListener(ev, estadoTbNota));
+}
+document.addEventListener('selectionchange', ()=>{ if(document.getElementById('notaTb')) estadoTbNota(); });
+/* --- sumário de caderno --- */
+function renderSumario(area, lista){
+  const ordemGeral = new Map((NOTAS||[]).map((n,i)=>[n.id, i+1]));
+  const nomes = (DATA.disciplinas||[]).map(d=>d.header);
+  const grupos = new Map();
+  nomes.forEach(nm=>grupos.set(nm, []));
+  lista.forEach(n=>{ const key = n.disciplina || '__geral'; if(!grupos.has(key)) grupos.set(key, []); grupos.get(key).push(n); });
+  if(grupos.has('__geral')){ const g = grupos.get('__geral'); grupos.delete('__geral'); grupos.set('__geral', g); } // Geral por último
+  const caps = [...grupos.entries()].filter(([,ns])=>ns.length);
+  let html = `<div class="sumario-folha"><div class="sumario-cab"><div><span class="sumario-kicker">Meu caderno</span><h2>Sumário</h2></div>
+    <span class="sumario-meta">${lista.length} ${lista.length===1?'página':'páginas'} · ${caps.length} ${caps.length===1?'capítulo':'capítulos'}</span></div><ol class="sum-caps">`;
+  caps.forEach(([key, ns], ci)=>{
+    const nome = key==='__geral' ? 'Geral (sem disciplina)' : key;
+    html += `<li class="sum-cap"><div class="sum-linha sum-cap-tit"><span class="sum-num">${ci+1}.</span><span class="sum-nome">${escapeHtml(nome)}</span><span class="sum-guia" aria-hidden="true"></span><span class="sum-ind">${ns.length} ${ns.length===1?'pág.':'págs.'}</span></div><ol class="sum-itens">`;
+    ns.forEach((n, ii)=>{
+      const id = 'sumL-'+String(n.id).replace(/[^\w-]/g,'_');
+      const aberto = NOTA_ABERTAS.has(n.id);
+      const tit = (n.titulo||'').trim();
+      html += `<li class="sum-item"><button type="button" class="sum-linha sum-item-btn" data-nota="${escapeHtml(String(n.id))}" aria-expanded="${aberto}" aria-controls="${id}">
+        <span class="sum-num">${ci+1}.${ii+1}</span><span class="sum-nome${tit?'':' sum-sem-tit'}">${tit?escapeHtml(tit):'Sem título'}</span><span class="sum-guia" aria-hidden="true"></span><span class="sum-ind" aria-label="página ${ordemGeral.get(n.id)}">p. ${ordemGeral.get(n.id)}</span><span class="sum-chev" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></button>
+        <div class="sum-leitura" id="${id}"${aberto?'':' hidden'}><div class="nota-leitura">${aberto?notaParaHtml(n.texto):''}</div>
+        <div class="sum-acoes"><button type="button" class="btn ghost" data-editar="${escapeHtml(String(n.id))}">✎ Editar esta página</button></div></div></li>`;
+    });
+    html += '</ol></li>';
+  });
+  html += '</ol></div>';
+  area.innerHTML = html;
+  area.querySelectorAll('.sum-item-btn').forEach(b=>b.addEventListener('click', ()=>{
+    const n = (NOTAS||[]).find(x=>String(x.id)===b.dataset.nota); if(!n) return;
+    const box = document.getElementById(b.getAttribute('aria-controls'));
+    const abrir = b.getAttribute('aria-expanded')!=='true';
+    b.setAttribute('aria-expanded', String(abrir)); box.hidden = !abrir;
+    if(abrir){ NOTA_ABERTAS.add(n.id); box.querySelector('.nota-leitura').innerHTML = notaParaHtml(n.texto); } else NOTA_ABERTAS.delete(n.id);
+  }));
+  area.querySelectorAll('[data-editar]').forEach(b=>b.addEventListener('click', async ()=>{
+    const id = b.dataset.editar;
+    NOTA_MODO = 'editar'; try{ localStorage.setItem('adlinks_notas_modo','editar'); }catch(e){}
+    atualizarModoBtns();
+    const i = notasFiltradas().findIndex(x=>String(x.id)===id); NOTA_IDX = i<0 ? 0 : i;
+    renderNota();
+    const ed = document.getElementById('notaTexto'); if(ed) ed.focus();
+  }));
 }
 let NOTA_PEND = null;
 function agendarSalvar(n){
@@ -2212,7 +2498,8 @@ async function salvarAgora(){
   clearTimeout(NOTA_TIMER);
   if(!NOTA_SUJA || !NOTA_PEND) return;
   const n = NOTA_PEND; NOTA_SUJA = false;
-  const { error } = await sb.from('anotacoes').update({ titulo:n.titulo||'', texto:n.texto||'', disciplina:n.disciplina||null, atualizado_em:new Date().toISOString() }).eq('id', n.id);
+  const texto = notaEhHtml(n.texto) ? sanitizarNotaHtml(n.texto) : (n.texto||'');
+  const { error } = await sb.from('anotacoes').update({ titulo:n.titulo||'', texto, disciplina:n.disciplina||null, atualizado_em:new Date().toISOString() }).eq('id', n.id);
   const st = document.getElementById('notaStatus');
   if(error){ console.error('erro ao salvar anotacao', error); NOTA_SUJA = true; if(st) st.textContent = 'Não salvou. Vou tentar de novo...'; NOTA_TIMER = setTimeout(salvarAgora, 4000); return; }
   if(st) st.textContent = 'Salvo';
@@ -2227,6 +2514,8 @@ async function novaNota(){
   if(error){ console.error('erro ao criar anotacao', error); alertaNota('Não deu para criar a página agora. Tente de novo.'); return; }
   NOTAS.push(data);
   document.getElementById('notaBusca').value = '';
+  NOTA_MODO = 'editar'; try{ localStorage.setItem('adlinks_notas_modo','editar'); }catch(e){}
+  atualizarModoBtns();
   NOTA_IDX = notasFiltradas().length-1;
   renderNota();
   const t = document.getElementById('notaTitulo'); if(t) t.focus();
@@ -2241,13 +2530,16 @@ function confirmarExcluir(n){
     const { error } = await sb.from('anotacoes').delete().eq('id', n.id);
     if(error){ console.error('erro ao excluir anotacao', error); renderNota(); alertaNota('Não deu para excluir agora. Tente de novo.'); return; }
     NOTAS = NOTAS.filter(x=>x.id!==n.id);
+    NOTA_ABERTAS.delete(n.id);
     renderNota();
   });
 }
 document.getElementById('notaNova').addEventListener('click', novaNota);
+document.querySelectorAll('#notaModo button').forEach(b=>b.addEventListener('click', ()=>mudarModoNota(b.dataset.modo)));
 document.getElementById('notaFiltro').addEventListener('change', async ()=>{ await salvarAgora(); NOTA_IDX = 0; renderNota(); });
 document.getElementById('notaBusca').addEventListener('input', async ()=>{ await salvarAgora(); NOTA_IDX = 0; renderNota(); });
 window.addEventListener('beforeunload', ()=>{ if(NOTA_SUJA) salvarAgora(); });
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden' && NOTA_SUJA) salvarAgora(); });
 
 document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click', ()=>showView(b.dataset.view)));
 document.getElementById('menuToggle').addEventListener('click', ()=> document.getElementById('sidebar').classList.toggle('open'));
