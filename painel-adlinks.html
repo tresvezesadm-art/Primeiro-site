@@ -622,6 +622,26 @@
   .sum-item-btn[aria-expanded="true"] .sum-chev{transform:rotate(90deg);}
   .sum-item-btn[aria-expanded="true"] .sum-nome{font-weight:700; color:var(--navy-deeper);}
   .sum-sem-tit{font-style:italic; color:var(--muted);}
+  /* capítulos recolhíveis */
+  .sum-cab-dir{display:flex; flex-direction:column; align-items:flex-end; gap:2px;}
+  .sum-tudo{display:flex; gap:2px; align-items:center; margin-right:-8px;}
+  .sum-tudo button{border:0; background:transparent; color:var(--muted); font:inherit; font-size:12px; font-weight:700; padding:6px 8px; border-radius:6px; cursor:pointer; text-decoration:underline; text-decoration-color:transparent; text-underline-offset:3px;}
+  .sum-tudo button:hover{color:var(--navy); text-decoration-color:var(--gold);}
+  :root[data-tema="escuro"] .sum-tudo button:hover{color:var(--link-claro);}
+  .sum-tudo button:focus-visible{outline:2px solid var(--gold); outline-offset:1px;}
+  .sum-tudo .sep{color:var(--guia); font-size:12px;}
+  .sum-cap-btn{border:0; background:transparent; padding:0 4px 0 0; cursor:pointer; border-radius:6px; text-align:left; -webkit-tap-highlight-color:transparent;}
+  .sum-cap-btn:hover .sum-nome{text-decoration:underline; text-decoration-color:var(--gold); text-underline-offset:4px;}
+  .sum-cap-btn:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+  .sum-cap-btn .sum-chev{width:18px; height:18px;} .sum-cap-btn .sum-chev svg{width:18px; height:18px;}
+  .sum-cap-btn[aria-expanded="true"] .sum-chev{transform:rotate(90deg); color:var(--navy);}
+  :root[data-tema="escuro"] .sum-cap-btn[aria-expanded="true"] .sum-chev{color:#F5D36B;}
+  .sum-cap-corpo{display:grid; grid-template-rows:0fr; visibility:hidden; transition:grid-template-rows .2s ease, visibility 0s linear .2s;}
+  .sum-cap-corpo > .sum-itens{min-height:0; overflow:hidden;}
+  .sum-cap.aberto > .sum-cap-corpo{grid-template-rows:1fr; visibility:visible; transition:grid-template-rows .2s ease, visibility 0s linear 0s;}
+  .sum-cap.aberto > .sum-cap-corpo > .sum-itens{overflow:visible;}
+  .sum-cap.animando > .sum-cap-corpo > .sum-itens{overflow:hidden;}
+  @media(prefers-reduced-motion: reduce){ .sum-cap-corpo,.sum-chev{transition:none !important;} }
   .sum-leitura{margin:4px 0 12px 1.1em; padding:12px 16px; border-left:3px solid var(--gold); background:color-mix(in srgb, var(--paper) 70%, transparent); border-radius:0 8px 8px 0;}
   .nota-leitura{font-size:14.5px; line-height:1.7; color:var(--ink); overflow-wrap:anywhere;}
   .nota-leitura:empty::before{content:"Página em branco."; color:var(--muted); font-style:italic;}
@@ -639,6 +659,10 @@
     .sum-cap-tit{font-size:15px;} .sum-item-btn{font-size:14px;}
     .sum-item-btn .sum-num{padding-left:.4em; min-width:2.4em;}
     .sum-leitura{margin-left:0; padding:10px 12px;}
+    .sum-cap{margin-top:6px;}
+    .sum-cap-btn{min-height:44px; align-items:center;} .sum-cap-btn .sum-guia{transform:none; align-self:center;}
+    .sum-cab-dir{width:100%; flex-direction:row; flex-wrap:wrap; justify-content:space-between; align-items:center;}
+    .sum-tudo{margin-left:auto;} .sum-tudo button{padding:8px 10px; min-height:40px;}
   }
   #notaArea.modo-sumario{padding:0; background:transparent; border:0; box-shadow:none; overflow:visible;}
 </style>
@@ -2312,6 +2336,7 @@ function atualizarModoBtns(){
 async function mudarModoNota(modo){
   if(modo===NOTA_MODO) return;
   await salvarAgora();
+  if(modo==='sumario' && NOTA_MODO==='editar' && NOTAS!==null){ const n = notasFiltradas()[NOTA_IDX]; if(n) capSalvar(notaCapKey(n), true); }
   NOTA_MODO = modo; try{ localStorage.setItem('adlinks_notas_modo', modo); }catch(e){}
   atualizarModoBtns();
   if(NOTAS!==null) renderNota();
@@ -2452,6 +2477,24 @@ function ligarEditorNota(ed){
 }
 document.addEventListener('selectionchange', ()=>{ if(document.getElementById('notaTb')) estadoTbNota(); });
 /* --- sumário de caderno --- */
+/* capítulos (disciplinas) recolhíveis: estado salvo por curso e por disciplina; recolhidos por padrão */
+const CAP_MEM = {};
+function capChave(key){ return 'adlinks_sumcap:'+(CURRENT_CURSO&&CURRENT_CURSO.id||'_')+':'+key; }
+function capSalvoAberto(key){ try{ return localStorage.getItem(capChave(key))==='1'; }catch(e){ return !!CAP_MEM[capChave(key)]; } }
+function capSalvar(key, aberto){
+  try{ if(aberto) localStorage.setItem(capChave(key),'1'); else localStorage.removeItem(capChave(key)); }
+  catch(e){ CAP_MEM[capChave(key)] = aberto; } // sem localStorage: lembra só nesta sessão
+}
+function notaCapKey(n){ return (n && n.disciplina) || '__geral'; }
+function sumFiltrando(){ return !!(document.getElementById('notaFiltro').value || (document.getElementById('notaBusca').value||'').trim()); }
+function capAlternar(li, abrir, salvar){
+  const b = li.querySelector('.sum-cap-btn'); if(!b) return;
+  if(li.classList.contains('aberto')===abrir) return;
+  li.classList.add('animando'); clearTimeout(li._tAnim); li._tAnim = setTimeout(()=>li.classList.remove('animando'), 260);
+  li.classList.toggle('aberto', abrir);
+  b.setAttribute('aria-expanded', String(abrir));
+  if(salvar) capSalvar(li.dataset.cap, abrir);
+}
 function renderSumario(area, lista){
   const ordemGeral = new Map((NOTAS||[]).map((n,i)=>[n.id, i+1]));
   const nomes = (DATA.disciplinas||[]).map(d=>d.header);
@@ -2460,11 +2503,15 @@ function renderSumario(area, lista){
   lista.forEach(n=>{ const key = n.disciplina || '__geral'; if(!grupos.has(key)) grupos.set(key, []); grupos.get(key).push(n); });
   if(grupos.has('__geral')){ const g = grupos.get('__geral'); grupos.delete('__geral'); grupos.set('__geral', g); } // Geral por último
   const caps = [...grupos.entries()].filter(([,ns])=>ns.length);
+  const temp = sumFiltrando(); // buscando/filtrando: capítulos com resultado abrem sozinhos, sem virar preferência
   let html = `<div class="sumario-folha"><div class="sumario-cab"><div><span class="sumario-kicker">Meu caderno</span><h2>Sumário</h2></div>
-    <span class="sumario-meta">${lista.length} ${lista.length===1?'página':'páginas'} · ${caps.length} ${caps.length===1?'capítulo':'capítulos'}</span></div><ol class="sum-caps">`;
+    <div class="sum-cab-dir"><span class="sumario-meta">${lista.length} ${lista.length===1?'página':'páginas'} · ${caps.length} ${caps.length===1?'capítulo':'capítulos'}</span>
+    <div class="sum-tudo" role="group" aria-label="Abrir ou recolher capítulos"><button type="button" data-tudo="abrir">Abrir todas</button><span class="sep" aria-hidden="true">·</span><button type="button" data-tudo="fechar">Recolher todas</button></div></div></div><ol class="sum-caps">`;
   caps.forEach(([key, ns], ci)=>{
     const nome = key==='__geral' ? 'Geral (sem disciplina)' : key;
-    html += `<li class="sum-cap"><div class="sum-linha sum-cap-tit"><span class="sum-num">${ci+1}.</span><span class="sum-nome">${escapeHtml(nome)}</span><span class="sum-guia" aria-hidden="true"></span><span class="sum-ind">${ns.length} ${ns.length===1?'pág.':'págs.'}</span></div><ol class="sum-itens">`;
+    const capAberto = temp || capSalvoAberto(key);
+    const cid = 'sumC-'+ci;
+    html += `<li class="sum-cap${capAberto?' aberto':''}" data-cap="${escapeHtml(key)}"><button type="button" class="sum-linha sum-cap-tit sum-cap-btn" aria-expanded="${capAberto}" aria-controls="${cid}"><span class="sum-num">${ci+1}.</span><span class="sum-nome">${escapeHtml(nome)}</span><span class="sum-guia" aria-hidden="true"></span><span class="sum-ind">${ns.length} ${ns.length===1?'pág.':'págs.'}</span><span class="sum-chev" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></button><div class="sum-cap-corpo" id="${cid}"><ol class="sum-itens">`;
     ns.forEach((n, ii)=>{
       const id = 'sumL-'+String(n.id).replace(/[^\w-]/g,'_');
       const aberto = NOTA_ABERTAS.has(n.id);
@@ -2474,10 +2521,18 @@ function renderSumario(area, lista){
         <div class="sum-leitura" id="${id}"${aberto?'':' hidden'}><div class="nota-leitura">${aberto?notaParaHtml(n.texto):''}</div>
         <div class="sum-acoes"><button type="button" class="btn ghost" data-editar="${escapeHtml(String(n.id))}">✎ Editar esta página</button></div></div></li>`;
     });
-    html += '</ol></li>';
+    html += '</ol></div></li>';
   });
   html += '</ol></div>';
   area.innerHTML = html;
+  area.querySelectorAll('.sum-cap-btn').forEach(b=>b.addEventListener('click', ()=>{
+    const li = b.closest('.sum-cap');
+    capAlternar(li, !li.classList.contains('aberto'), !sumFiltrando());
+  }));
+  area.querySelectorAll('[data-tudo]').forEach(b=>b.addEventListener('click', ()=>{
+    const abrir = b.dataset.tudo==='abrir', salvar = !sumFiltrando();
+    area.querySelectorAll('.sum-cap').forEach(li=>capAlternar(li, abrir, salvar));
+  }));
   area.querySelectorAll('.sum-item-btn').forEach(b=>b.addEventListener('click', ()=>{
     const n = (NOTAS||[]).find(x=>String(x.id)===b.dataset.nota); if(!n) return;
     const box = document.getElementById(b.getAttribute('aria-controls'));
