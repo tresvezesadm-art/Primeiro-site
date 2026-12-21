@@ -24,6 +24,7 @@ const PRODUTO_PARA_CURSO = {
   '3165104': 'pos-edital-cofen-pessoal',
   '3165107': 'pos-edital-rfb-analista',
   '3178045': 'pos-edital-carreiras-adm-2027',
+  '3187450': 'anpd-especialista-regulacao',
 };
 
 function lerCorpoCru(req) {
