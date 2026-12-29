@@ -25,6 +25,7 @@ const PRODUTO_PARA_CURSO = {
   '3165107': 'pos-edital-rfb-analista',
   '3178045': 'pos-edital-carreiras-adm-2027',
   '3187450': 'anpd-especialista-regulacao',
+  '3203610': 'pos-edital-bacen-tecnico',
 };
 
 function lerCorpoCru(req) {
